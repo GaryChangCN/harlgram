@@ -111,3 +111,20 @@ export interface TelegramState { phase: string; error: string; connection: strin
 export interface TelegramHistoryState { loading: boolean; hasMore: boolean; loaded: boolean; error: string; }
 export interface TelegramParameters { apiId: number; apiHash: string; databaseDirectory: string; filesDirectory: string; encryptionKey: string; }
 export interface TdTransport { createClient(): number; send(clientId: number, request: string): void; receive(): string; }
+
+export interface TdDeviceSession {
+  device_type?: TdType;
+  id: string;
+  is_current: boolean;
+  application_name: string;
+  application_version: string;
+  device_model: string;
+  platform: string;
+  system_version: string;
+  last_active_date: number;
+  location: string;
+}
+
+export function isLoginQr(link: string): boolean {
+  return link.length <= 2048 && /^tg:\/\/login\?token=[A-Za-z0-9_-]+={0,2}$/.test(link) && !/\s/.test(link);
+}

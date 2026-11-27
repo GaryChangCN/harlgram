@@ -3,7 +3,7 @@ import { deviceInfo } from '@kit.BasicServicesKit';
 
 /** Use the system glass without a separate opaque gradient behind the whole bottom area. */
 export class NativeBottomTabsStyle implements AttributeModifier<TabsAttribute> {
-  private readonly floatingStyle: FloatingTabBarStyle = { maskColor: Color.Transparent, barBottomMargin: 12 };
+  private readonly floatingStyle: FloatingTabBarStyle = { maskColor: Color.Transparent, barBottomMargin: 20 };
 
   constructor() {
     if (deviceInfo.sdkApiVersion >= 26 && uiMaterial.isImmersiveMaterialSupported()) {

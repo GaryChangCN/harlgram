@@ -1,8 +1,12 @@
+import { BusinessError } from '@kit.BasicServicesKit';
+import { scanBarcode, scanCore } from '@kit.ScanKit';
+import { isLoginQr } from '../telegram/TdTypes';
+import { DevicesPage } from '../components/DevicesPage';
 import { HdsPage } from '../components/HdsPage';
 import { HdsSettingsRow } from '../components/HdsSettingsRow';
 import { StoragePage } from '../components/StoragePage';
 import { common } from '@kit.AbilityKit';
-import { KeyboardAvoidMode, SymbolGlyphModifier } from '@kit.ArkUI';
+import { window, KeyboardAvoidMode, SymbolGlyphModifier } from '@kit.ArkUI';
 import { CommonModifier } from '@ohos.arkui.modifier';
 import { WindowAppearance } from '../services/WindowAppearance';
 import { AppearanceMode } from '../model/Appearance';
@@ -63,6 +67,8 @@ struct Index {
   @StorageProp('harlgram.appearanceMode') private appearanceMode: AppearanceMode = 'system';
   @State private menuVisible: boolean = false;
   @State private storageRoute: string = 'storage';
+  @State private selectionVisible: boolean = false;
+  @State private selectionText: string = '';
   @State @Watch('syncWindowBackground') private currentTab: number = 0;
   @State @Watch('syncWindowBackground') private page: string = 'welcome';
   @State private isTelegram: boolean = false;
@@ -98,6 +104,8 @@ struct Index {
   @State private chatSearchVisible: boolean = false;
   @State private searchBackgroundHeight: number = 0;
   @State private contactSearch: string = '';
+  @State private scanning: boolean = false;
+  @State private categoryHeight: number = 56;
   @State private selectedFilter: number = 0;
   @State private chats: ChatSummary[] = [];
   @State private messages: ChatMessage[] = [];
@@ -203,6 +211,7 @@ struct Index {
           this.attachmentEpoch += 1;
           this.photoDrafts = [];
           this.composerActions = [];
+          this.selectionVisible = false; this.selectionText = '';
           this.selectedMessage = undefined;
           this.forwardMessageSource = undefined;
           this.forwardSheetVisible = false;
@@ -273,6 +282,7 @@ struct Index {
 
   onBackPress(): boolean {
     if (this.page === 'storage' && this.storageRoute !== 'storage') { this.storageRoute = 'storage'; return true; }
+    if (this.selectionVisible) { this.selectionVisible = false; return true; }
     if (this.photoViewerVisible) { this.photoViewerVisible = false; return true; }
     if (this.forwardSheetVisible) { this.forwardSheetVisible = false; return true; }
     if (this.countryPickerVisible) { this.countryPickerVisible = false; return true; }
@@ -357,7 +367,7 @@ struct Index {
   private softBlue(): string { return this.darkMode ? '#203B55' : '#EAF4FF'; }
   private windowBackground(): string {
     if (this.photoViewerVisible) { return '#101418'; }
-    return this.page === 'storage' || this.page === 'accounts' || this.page === 'account' || (this.page === 'home' && this.currentTab === 2) ?
+    return this.page === 'devices' || this.page === 'storage' || this.page === 'accounts' || this.page === 'account' || (this.page === 'home' && this.currentTab === 2) ?
       this.pageBackground() : this.surface();
   }
 
@@ -672,6 +682,24 @@ struct Index {
   }
 
   private closeMessageMenu(): void { this.getUIContext().getContextMenuController().close(); }
+
+  private showSelectableText(message: ChatMessage): void {
+    this.selectionText = message.richBlocks?.map((block: RichContentBlock) => block.text).filter((text: string) => text.length > 0).join('\n') || this.messageCaption(message);
+    this.selectionVisible = this.selectionText.length > 0;
+  }
+
+  private async selectMessage(message: ChatMessage): Promise<void> {
+    const account = this.activeAccountId;
+    const epoch = this.attachmentEpoch;
+    try {
+      const allowed = !this.isTelegram || message.status === 'local' ||
+        await telegramService.maySelectMessage(message.chatId, message.id);
+      if (this.page !== 'chat' || this.activeChat.id !== message.chatId || this.activeAccountId !== account ||
+        this.attachmentEpoch !== epoch) { return; }
+      if (allowed) { this.showSelectableText(message); }
+      else { this.toast('此消息无法复制'); }
+    } catch { if (this.page === 'chat' && this.activeChat.id === message.chatId) { this.toast('无法检查消息权限，请重试'); } }
+  }
 
   private copyMessage(message: ChatMessage): void {
     if (!this.menuMatches(message) || !this.messagePermissions.canCopy) { return; }
@@ -1475,12 +1503,53 @@ struct Index {
 
   @Builder
   private settingRow(icon: Resource, title: string, detail: string, action: () => void) {
-    HdsSettingsRow({ title: title, value: detail, icon: icon, action: action })
+    HdsSettingsRow({ title: title, value: detail, symbol: icon, action: action })
+  }
+
+  private async scanCode(): Promise<void> {
+    if (this.scanning) { return; }
+    this.scanning = true;
+    const owner = telegramService.activeAccount();
+    const active = (): boolean => this.page === 'home' && this.currentTab === 2 && owner === telegramService.activeAccount();
+    const prompt = this.getUIContext().getPromptAction();
+    let submitting = false;
+    try {
+      const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      const result = await scanBarcode.startScanForResult(context, { scanTypes: [scanCore.ScanType.QR_CODE], enableAlbum: false });
+      if (!active()) { return; }
+      const value = result.originalValue;
+      if (!isLoginQr(value)) {
+        if (/^tg:\/\/login/i.test(value)) { this.toast('无效的 Telegram 登录二维码'); return; }
+        const link = safeMessageLink(value);
+        const open = /^https?:\/\//i.test(link);
+        const choice = await prompt.showDialog({ title: '扫描结果', message: value,
+          buttons: [{ text: '关闭', color: '#718398' }, { text: open ? '打开链接' : '复制', color: '#268BDE' }] });
+        if (choice.index === 1 && active()) {
+          if (open) { await this.openMessageLink(link); }
+          else { await telegramService.copyText(value); this.toast('已复制'); }
+        }
+        return;
+      }
+      if (!this.telegram.ready) { this.toast('请先登录 Telegram'); return; }
+      const answer = await prompt.showDialog({ title: '允许新设备登录？',
+        message: '仅当二维码显示在你要登录的设备上时继续。确认后，该设备可访问当前账户的云端聊天。',
+        buttons: [{ text: '取消', color: '#718398' }, { text: '允许登录', color: '#268BDE' }] });
+      if (answer.index !== 1 || !active()) { return; }
+      submitting = true;
+      await telegramService.authorizeDevice(result.originalValue);
+      if (active()) { prompt.showToast({ message: '已授权登录' }); }
+    } catch (e) {
+      if (active() && (e as BusinessError).code !== 1000500002) {
+        prompt.showToast({ message: submitting ? '未能确认登录，请刷新设备列表或扫描新的二维码' : '扫码未完成，请重试' });
+      }
+    } finally {
+      this.scanning = false;
+    }
   }
 
   @Builder
   private settingsPage() {
-    HdsPage({ title: '设置', showBack: false, dark: this.darkMode, content: () => { this.settingsBody() } })
+    HdsPage({ title: '设置', showBack: false, firstLabel: '扫一扫', firstSymbol: $r('sys.symbol.barcode_viewfinder'), firstEnabled: !this.scanning, firstAction: () => this.scanCode(), dark: this.darkMode, content: () => { this.settingsBody() } })
   }
 
   @Builder
@@ -1558,6 +1627,11 @@ struct Index {
           MenuItem({ content: '编辑' }).onClick(() => this.beginComposerAction(message, 'edit'))
         }
         if (this.messagePermissions.canCopy && this.messageCaption(message).length > 0) {
+          MenuItem({ content: '选取文字' }).onClick(() => {
+            if (!this.menuMatches(message) || !this.messagePermissions.canCopy) { return; }
+            this.closeMessageMenu();
+            this.showSelectableText(message);
+          })
           MenuItem({ content: '复制文字' }).onClick(() => this.copyMessage(message))
         }
         if (this.messagePermissions.canForward) {
@@ -1776,7 +1850,7 @@ struct Index {
           }
         }.width(this.messageMediaWidth()).height(albumLayout(items, this.messageMediaWidth()).height)
         ForEach(items.filter((item: ChatMessage) => this.messageCaption(item).length > 0), (item: ChatMessage, captionIndex: number) => {
-          MessageText({ onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: this.messageCaption(item), entities: item.entities || [], foreground: this.ink(), secondary: this.mutedInk(),
+          MessageText({ onSelectText: () => { this.selectMessage(item); }, onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: this.messageCaption(item), entities: item.entities || [], foreground: this.ink(), secondary: this.mutedInk(),
             rightMetadata: true, metadata: captionIndex === items.filter((candidate: ChatMessage) => this.messageCaption(candidate).length > 0).length - 1 ?
               this.messageMetadata(items[items.length - 1]) : '', maxWidth: this.messageMediaWidth() - 16, dark: this.darkMode })
             .padding({ left: 8, right: 8, top: 5, bottom: 5 }).alignSelf(ItemAlign.Start)
@@ -1831,7 +1905,7 @@ struct Index {
                     }
                   }
                   if (block.text) {
-                    MessageText({ onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: block.text, entities: block.entities, foreground: this.ink(), secondary: this.mutedInk(),
+                    MessageText({ onSelectText: () => { this.selectMessage(message); }, onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: block.text, entities: block.entities, foreground: this.ink(), secondary: this.mutedInk(),
                     textSize: block.kind === 'heading' ? block.level === 1 ? 18 : block.level === 2 ? 16 : 15 : 15,
                       metadata: blockIndex === (message.richBlocks?.length || 0) - 1 ? this.messageMetadata(message) : '',
                       maxWidth: this.messageMaxWidth() - 16, dark: this.darkMode })
@@ -1839,7 +1913,7 @@ struct Index {
                 } else if (block.kind === 'divider') {
                   Divider().color(this.line()).width(this.messageMaxWidth() - 16)
                 } else {
-                  MessageText({ onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: block.text, entities: block.entities, foreground: this.ink(), secondary: this.mutedInk(),
+                  MessageText({ onSelectText: () => { this.selectMessage(message); }, onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: block.text, entities: block.entities, foreground: this.ink(), secondary: this.mutedInk(),
                     textSize: block.kind === 'heading' ? block.level === 1 ? 18 : block.level === 2 ? 16 : 15 : 15,
                     metadata: blockIndex === (message.richBlocks?.length || 0) - 1 ? this.messageMetadata(message) : '',
                     maxWidth: this.messageMaxWidth() - 16, dark: this.darkMode })
@@ -1873,7 +1947,7 @@ struct Index {
               Text(this.messageMetadata(message)).fontSize(11).fontColor(this.mutedInk()).alignSelf(ItemAlign.End)
             }.padding(5)
           } else if (this.messageCaption(message).length > 0) {
-            MessageText({ onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: this.messageCaption(message), entities: message.entities || [], foreground: this.ink(),
+            MessageText({ onSelectText: () => { this.selectMessage(message); }, onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: this.messageCaption(message), entities: message.entities || [], foreground: this.ink(),
               secondary: message.status === 'failed' ? '#D56464' : this.mutedInk(),
               rightMetadata: !!message.mediaKind, metadata: message.linkPreview ? '' : this.messageMetadata(message),
               maxWidth: message.mediaKind ? this.singleWidth(message) - 16 : this.messageMaxWidth() - 16, dark: this.darkMode })
@@ -2164,6 +2238,31 @@ struct Index {
     HdsPage({ title: 'Telegram 账号', dark: this.darkMode, onBack: () => this.goBack(), content: () => { this.accountBody() } }).width('100%').height('100%').backgroundColor(this.pageBackground())
   }
 
+  private readerTopInset(): number {
+    try {
+      const host = window.findWindow(this.getUIContext().getWindowName());
+      return this.getUIContext().px2vp(host.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM).topRect.height);
+    } catch { return 0; }
+  }
+
+  @Builder
+  private selectableMessage() {
+    Column() {
+      HdsPage({ title: '选取文字', surface: true, dark: this.darkMode, onBack: () => { this.selectionVisible = false; },
+        content: () => { this.selectableBody() } })
+    }.width('100%').height('100%').padding({ top: this.readerTopInset() })
+      .backgroundColor(this.surface())
+  }
+
+  @Builder
+  private selectableBody() {
+    Scroll() {
+      Text(this.selectionText).width('100%').fontSize(19).fontColor(this.ink())
+        .copyOption(CopyOptions.LocalDevice).textSelectable(TextSelectableMode.SELECTABLE_FOCUSABLE)
+        .padding(20)
+    }.width('100%').height('100%').align(Alignment.TopStart)
+  }
+
   @Builder
   private aboutPage() {
     HdsPage({ title: '关于 Harlgram', surface: true, dark: this.darkMode, onBack: () => this.goBack(), content: () => { this.aboutBody() } }).width('100%').height('100%').backgroundColor(this.surface())
@@ -2185,7 +2284,7 @@ struct Index {
         this.currentTab = index;
         if (index !== 0) { this.closeChatSearch(); }
       })
-      .expandSafeArea([], [])
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
   }
 
   @Builder
@@ -2214,7 +2313,8 @@ struct Index {
     }.mode(NavigationMode.Auto)
       .navBarWidth(this.navigationWidth()).navBarWidthRange([280, 320]).minContentWidth(320)
       .navBarPosition(NavBarPosition.Start).hideTitleBar(true).hideToolBar(true)
-      .navDestination(this.destinationContent).expandSafeArea([], [])
+      .navDestination(this.destinationContent).ignoreLayoutSafeArea(this.page === 'home' ? [LayoutSafeAreaType.SYSTEM] : [], [LayoutSafeAreaEdge.BOTTOM])
+      .bindContentCover($$this.selectionVisible, this.selectableMessage(), { onDisappear: () => { this.selectionText = ''; } })
       .width('100%').height('100%').backgroundColor(this.pageBackground())
       .onAppear(() => { this.syncNavigation(); })
   }
@@ -2238,13 +2338,18 @@ struct Index {
           }.width('100%').height('100%').edgeEffect(EdgeEffect.Spring)
             .divider({ strokeWidth: 0.5, color: this.line(), startMargin: 82, endMargin: 16 }).contentEndOffset(84)
             .scrollBar(BarState.Off)
+            .onDidScroll((delta: number, state: ScrollState) => {
+              if (index === this.selectedFilter && state !== ScrollState.Idle && delta !== 0) {
+                this.categoryHeight = Math.max(0, Math.min(56, this.categoryHeight - delta));
+              }
+            }).onReachStart(() => { if (index === this.selectedFilter) { this.categoryHeight = 56; } })
             .onReachEnd(() => {
               if (this.isTelegram && !this.chatSearchVisible && this.currentTab === 0 && this.page === 'home' && this.selectedFilter === index) { telegramService.loadMoreChats(); }
             })
         }.tabBar(SubTabBarStyle.of(index === 1 && this.unreadCount() > 0 ? label + ' ' + this.unreadCount() : label))
       }, (label: string) => label)
-    }.width('100%').layoutWeight(1).barHeight(56).barMode(BarMode.Fixed)
-      .scrollable(true).animationDuration(200).divider(null)
+    }.width('100%').layoutWeight(1).barHeight(this.categoryHeight).barMode(BarMode.Fixed)
+      .onChange(() => { this.categoryHeight = 56; }).scrollable(true).animationDuration(200).divider(null)
   }
 
   @Builder
@@ -2301,28 +2406,29 @@ struct Index {
         }.width('100%').padding(16).backgroundColor(this.surface()).borderRadius(16)
         if (this.isTelegram) {
           Column() {
-            this.settingRow($r('app.media.hg_group'), '账户管理', '', () => {
+            this.settingRow($r('sys.symbol.person_2'), '账户管理', '', () => {
               this.accountProfiles = telegramService.accounts();
               this.activeAccountId = telegramService.activeAccount();
               this.page = 'accounts';
             })
+            this.settingRow($r('sys.symbol.desktop'), '设备管理', '', () => { this.page = 'devices'; })
           }.width('100%').backgroundColor(this.surface()).borderRadius(17).margin({ top: 16 })
         }
         if (this.isTelegram) {
           this.sectionLabel('数据与存储')
           Column() {
-            this.settingRow($r('app.media.hg_globe_blue'), '存储管理', '', () => { this.storageRoute = 'storage'; this.page = 'storage'; })
+            this.settingRow($r('sys.symbol.folder'), '存储管理', '', () => { this.storageRoute = 'storage'; this.page = 'storage'; })
           }.width('100%').backgroundColor(this.surface()).borderRadius(17)
         }
         this.sectionLabel('个性化')
         Column() {
-          HdsSettingsRow({ title: '外观', value: this.appearanceLabel(), icon: $r('app.media.hg_moon_blue'), action: () => this.chooseAppearance() })
+          HdsSettingsRow({ title: '外观', value: this.appearanceLabel(), symbol: $r('sys.symbol.moon'), action: () => this.chooseAppearance() })
         }.width('100%').backgroundColor(this.surface()).borderRadius(17)
         this.sectionLabel('账号与数据')
         Column() {
-          this.settingRow($r('app.media.hg_bookmark_blue'), '收藏夹', '', () => this.openSavedMessages())
+          this.settingRow($r('sys.symbol.bookmark'), '收藏夹', '', () => this.openSavedMessages())
           Divider().color(this.line()).margin({ left: 62, right: 17 })
-          this.settingRow($r('app.media.hg_globe_blue'), '连接状态',
+          this.settingRow($r('sys.symbol.wifi'), '连接状态',
             this.isTelegram ? (this.telegram.connection || '连接中') : '离线预览', () => this.enterAccount())
         }.width('100%').backgroundColor(this.surface()).borderRadius(17)
         if (this.isTelegram) {
@@ -2331,7 +2437,7 @@ struct Index {
         }
         this.sectionLabel('关于')
         Column() {
-          this.settingRow($r('app.media.hg_info_blue'), '关于 Harlgram', '1.0.0', () => this.openAbout())
+          this.settingRow($r('sys.symbol.info_circle'), '关于 Harlgram', '1.0.0', () => this.openAbout())
         }.width('100%').backgroundColor(this.surface()).borderRadius(17)
       }.width('100%').padding({ left: 16, right: 16, bottom: 100 })
     }.width('100%').height('100%').scrollBar(BarState.Off).align(Alignment.TopStart).backgroundColor(this.pageBackground())
@@ -2348,7 +2454,7 @@ struct Index {
             }, (account: AccountProfile) => account.id)
           }.width('100%').backgroundColor(this.surface()).borderRadius(17)
           Column() {
-            this.settingRow($r('app.media.hg_edit_blue'), '添加账户', '', () => this.changeAccount())
+            this.settingRow($r('sys.symbol.plus'), '添加账户', '', () => this.changeAccount())
           }.width('100%').backgroundColor(this.surface()).borderRadius(17).enabled(!this.accountSwitching)
           if (this.telegram.error.length > 0) {
             Text(this.telegram.error).fontSize(13).fontColor('#D56464').width('100%')
@@ -2486,6 +2592,8 @@ struct Index {
         this.welcomePage()
       } else if (this.page === 'account') {
         this.accountPage()
+      } else if (this.page === 'devices') {
+        DevicesPage({ dark: this.darkMode, onBack: () => { this.page = 'home'; this.currentTab = 2; } })
       } else if (this.page === 'accounts') {
         this.accountManagementPage()
       } else if (this.page === 'storage') {
@@ -2497,6 +2605,7 @@ struct Index {
         this.conversationNavigation()
       }
     }.width('100%').height('100%').backgroundColor(this.windowBackground())
+      .ignoreLayoutSafeArea(this.page === 'home' ? [LayoutSafeAreaType.SYSTEM] : [], [LayoutSafeAreaEdge.BOTTOM])
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       .onAreaChange((_oldArea: Area, newArea: Area) => { this.updateViewport(Number(newArea.width)); })
       .bindSheet($$this.forwardSheetVisible, this.forwardChatPicker(), {

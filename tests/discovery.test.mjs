@@ -79,3 +79,47 @@ test('bot search preserves public usernames and bot identity instead of human pr
  const pending=f.client.searchChats('fixture_bot');f.reply(f.last('searchPublicChats'),{'@type':'chats',chat_ids:[707]});await tick();f.reply(f.last('getChat'),chat(707));
  const result=(await pending)[0];assert.equal(result.username,'fixture_bot');assert.equal(result.isBot,true);assert.equal(result.online,false);
 });
+
+test('device list reads sessions and preserves 64-bit identifiers', async () => {
+  const f = fixture();
+  const pending = f.client.deviceSessions();
+  const device = {id:'9223372036854775806', is_current:true};
+  f.reply(f.last('getActiveSessions'), {'@type':'sessions',sessions:[device]});
+  assert.deepEqual(await pending, [device]);
+  assert.equal(f.last('confirmQrCodeAuthentication'), undefined);
+});
+
+test('only Telegram login QR tokens reach the confirmation request', async () => {
+  const f = fixture();
+  for (const invalid of ['https://example.invalid', 'tg://login?token=x&redirect=y', 'tg://login?token=', 'tg://login?token=x\n']) {
+    await assert.rejects(f.client.authorizeDevice(invalid));
+  }
+  assert.equal(f.last('confirmQrCodeAuthentication'), undefined);
+  const link = 'tg://login?token=synthetic_test';
+  const pending = f.client.authorizeDevice(link);
+  const request = f.last('confirmQrCodeAuthentication');
+  assert.equal(request.link, link);
+  f.reply(request, {'@type':'session'});
+  await pending;
+});
+
+test('partial copy checks saving permission even when forward-as-copy is allowed', async () => {
+  const f = fixture();
+  for (const allowed of [false, true]) {
+    const pending = f.client.maySelectMessage('41', '17');
+    f.reply(f.last('getMessageProperties'), {'@type':'messageProperties', can_be_copied:true, can_be_saved:allowed});
+    assert.equal(await pending, allowed);
+  }
+});
+
+test('device removal keeps the full session id and refuses the current device', async () => {
+  const f = fixture();
+  const id = '9223372036854775806';
+  await assert.rejects(f.client.terminateDevice({ id, is_current: true }));
+  assert.equal(f.last('terminateSession'), undefined);
+  const pending = f.client.terminateDevice({ id, is_current: false });
+  const request = f.last('terminateSession');
+  assert.equal(request.session_id, id);
+  f.reply(request, {'@type':'ok'});
+  await pending;
+});

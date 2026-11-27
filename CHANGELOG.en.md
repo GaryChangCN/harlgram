@@ -4,6 +4,10 @@ This records source changes, not an installable HAP release. See [features](docs
 
 ## Unreleased · 2026-11-27
 
+- Double-tap message text or captions to open a full-screen reader and copy a selected passage.
+- View active devices and confirm individual sign-out from device details. Open the scanner in Settings to authorize a new device, open a link or copy text.
+- Chat categories collapse on scroll and return on reverse scroll. Home content extends behind the gesture area, with lower floating tabs and monochrome settings icons.
+
 - Fix clipped chat categories with real native tab content and horizontal switching.
 - Route Telegram username/bot/message links inside the app without automatically starting bots or joining chats; other link types remain bounded.
 - Add server public bot/user/group/channel discovery and account-scoped TDLib recent results, removal/clearing, debounce, timeout/retry and stale-response isolation. Results can show usernames and bot identity. A physical device verified public bot discovery, opening its chat, and retaining and clearing recent results after restart.

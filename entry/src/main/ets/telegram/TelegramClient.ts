@@ -1,3 +1,4 @@
+import { TdDeviceSession, isLoginQr } from './TdTypes';
 import { MediaPolicy, MediaNetwork, AutoMediaKind, defaultMediaPolicy, cloneMediaPolicy, autoDownloadAllowed, StorageUsage, FastStorageUsage, NetworkUsage, StorageOptimize } from '../model/StorageModels';
 import { decodeRichBlocks } from './RichMessage';
 import { concealedMessageText } from '../model/MessagePresentation';
@@ -177,6 +178,31 @@ export class TelegramClient {
     this.assertDiscovery(epoch);
     return { chat: chat, messageId: messageId };
   }
+  async maySelectMessage(chatId: string, messageId: string): Promise<boolean> {
+    if (!this.validMessageRef(chatId, messageId)) { return false; }
+    const event = await this.managedRequest('getMessageProperties', { chat_id: Number(chatId), message_id: Number(messageId) });
+    return event['@type'] === 'messageProperties' && (event as unknown as TdMessageProperties).can_be_saved === true;
+  }
+
+  async deviceSessions(): Promise<TdDeviceSession[]> {
+    const response = await this.managedRequest('getActiveSessions');
+    const sessions = (response as unknown as { sessions: TdDeviceSession[] }).sessions;
+    if (response['@type'] !== 'sessions' || !Array.isArray(sessions)) { throw new Error('无法读取登录设备'); }
+    return sessions;
+  }
+
+  async terminateDevice(item: TdDeviceSession): Promise<void> {
+    if (item.is_current || !/^-?[1-9]\d*$/.test(item.id)) { throw new Error('无法退出此设备'); }
+    const response = await this.managedRequest('terminateSession', { session_id: item.id });
+    if (response['@type'] !== 'ok') { throw new Error('设备未退出'); }
+  }
+
+  async authorizeDevice(link: string): Promise<void> {
+    if (!isLoginQr(link)) { throw new Error('请扫描 Telegram 登录二维码'); }
+    const result = await this.managedRequest('confirmQrCodeAuthentication', { link: link });
+    if (result['@type'] !== 'session') { throw new Error('设备登录未确认'); }
+  }
+
   async storageStatistics(): Promise<StorageUsage> { return await this.managedRequest('getStorageStatistics', { chat_limit: 10000 }) as unknown as StorageUsage; }
   async fastStorageStatistics(): Promise<FastStorageUsage> { return await this.managedRequest('getStorageStatisticsFast') as unknown as FastStorageUsage; }
   async networkStatistics(): Promise<NetworkUsage> { return await this.managedRequest('getNetworkStatistics', { only_current: false }) as unknown as NetworkUsage; }

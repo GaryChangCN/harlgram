@@ -14,6 +14,7 @@ export struct MessageText {
   @Prop maxWidth: number = 380;
   @Prop textSize: number = 15;
   @Prop dark: boolean = false;
+  onSelectText: () => void = () => {};
   onTelegramLink: (link: string) => void = () => {};
   @State private revealed: boolean = false;
   private resetSpoilers(): void { this.revealed = false; }
@@ -61,5 +62,6 @@ export struct MessageText {
         }.constraintSize({ maxWidth: this.maxWidth })
       })
     }.alignItems(HorizontalAlign.Start).constraintSize({ maxWidth: this.maxWidth })
+      .priorityGesture(TapGesture({ count: 2 }).onAction(() => this.onSelectText()))
   }
 }

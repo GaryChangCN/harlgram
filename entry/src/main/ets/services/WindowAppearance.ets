@@ -149,7 +149,7 @@ export class WindowAppearance {
       main.setWindowBackgroundColor(background);
       await main.setWindowSystemBarProperties({
         statusBarColor: background,
-        navigationBarColor: background,
+        navigationBarColor: '#00000000',
         statusBarContentColor: foreground,
         navigationBarContentColor: foreground,
         enableStatusBarAnimation: false,

@@ -1,3 +1,4 @@
+import { TdDeviceSession } from '../telegram/TdTypes';
 import { VideoRangeReader, VideoRangeState, VideoWindow, VideoRangeTransport } from '../model/VideoPlayback';
 import { StorageManager } from './StorageManager';
 import { MediaAttachment } from '../model/MediaModels';
@@ -235,6 +236,10 @@ class TelegramService {
   sendPhoto(id: string, path: string, caption: string): boolean { return this.client.sendPhoto(id, path, caption); }
   leaveChat(): void { this.client.leaveChat(); }
   setForeground(value: boolean): void { this.client.setForeground(value); if (value) { this.storageManager.foreground(); } }
+  maySelectMessage(chatId: string, id: string): Promise<boolean> { return this.client.maySelectMessage(chatId, id); }
+  deviceSessions(): Promise<TdDeviceSession[]> { return this.client.deviceSessions(); }
+  terminateDevice(item: TdDeviceSession): Promise<void> { return this.client.terminateDevice(item); }
+  authorizeDevice(link: string): Promise<void> { return this.client.authorizeDevice(link); }
   searchChats(query: string): Promise<ChatSummary[]> { return this.client.searchChats(query); }
   rememberSearch(id: string): Promise<void> { return this.client.rememberSearch(id); }
   clearSearchHistory(): Promise<void> { return this.client.clearSearchHistory(); }
