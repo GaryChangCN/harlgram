@@ -92,7 +92,8 @@ export interface TdEvent extends TdType {
   '@extra'?: string; '@client_id'?: number;
   authorization_state?: TdAuthorization; state?: TdType;
   chat?: TdChat; user?: TdUser; message?: TdMessage;
-  messages?: (TdMessage | null)[]; user_ids?: number[];
+  messages?: (TdMessage | null)[]; user_ids?: number[]; chat_ids?: number[];
+  chat_username?: string; bot_username?: string; start_parameter?: string; url?: string;
   chat_id?: number; user_id?: number; old_message_id?: number;
   message_ids?: number[]; is_permanent?: boolean;
   last_message?: TdMessage; positions?: TdPosition[]; position?: TdPosition;

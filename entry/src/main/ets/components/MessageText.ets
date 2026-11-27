@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { MessageEntity } from '../model/ChatModels';
-import { MessageBlock, MessageRun, messageBlocks, safeMessageLink } from '../model/MessagePresentation';
+import { isTelegramLink, MessageBlock, MessageRun, messageBlocks, safeMessageLink } from '../model/MessagePresentation';
 
 /** Native spans preserve TDLib UTF-16 entity offsets; no HTML or WebView. */
 @Component
@@ -14,6 +14,7 @@ export struct MessageText {
   @Prop maxWidth: number = 380;
   @Prop textSize: number = 15;
   @Prop dark: boolean = false;
+  onTelegramLink: (link: string) => void = () => {};
   @State private revealed: boolean = false;
   private resetSpoilers(): void { this.revealed = false; }
   private blocks(): MessageBlock[] { return messageBlocks(this.text, this.entities); }
@@ -21,6 +22,7 @@ export struct MessageText {
     if (run.spoiler && !this.revealed) { this.revealed = true; return; }
     const link = safeMessageLink(run.link);
     if (!link) { return; }
+    if (isTelegramLink(link)) { this.onTelegramLink(link); return; }
     const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
     const action = /^https?:/i.test(link) ? context.openLink(link) :
       context.startAbility({ action: 'ohos.want.action.viewData', uri: link });

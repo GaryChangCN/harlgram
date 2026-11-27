@@ -12,6 +12,10 @@ export function safeMessageLink(value: string): string {
   const url = value.trim();
   return /^(https?:\/\/|mailto:|tel:)/i.test(url) && !/[\u0000-\u0020\u007f]/.test(url) ? url : '';
 }
+/** Exact host matching prevents lookalike domains from entering the account router. */
+export function isTelegramLink(value: string): boolean {
+  return /^https?:\/\/(?:t\.me|telegram\.me|telegram\.dog)(?::443)?(?:[/?#]|$)/i.test(value.trim());
+}
 function entityLink(text: string, entity: MessageEntity): string {
   const label = text.slice(entity.offset, entity.offset + entity.length);
   if (entity.type === 'textEntityTypeTextUrl') { return safeMessageLink(entity.url || ''); }

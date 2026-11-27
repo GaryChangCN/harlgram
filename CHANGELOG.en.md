@@ -2,6 +2,12 @@
 
 This records source changes, not an installable HAP release. See [features](docs/FEATURES.en.md) for current scope and evidence, and the [roadmap](docs/ROADMAP.en.md) for plans. [中文](CHANGELOG.md).
 
+## Unreleased · 2026-11-27
+
+- Fix clipped chat categories with real native tab content and horizontal switching.
+- Route Telegram username/bot/message links inside the app without automatically starting bots or joining chats; other link types remain bounded.
+- Add server public bot/user/group/channel discovery and account-scoped TDLib recent results, removal/clearing, debounce, timeout/retry and stale-response isolation. See docs/STATUS.md for current live-device evidence.
+
 ## Unreleased · 2026-11-01
 
 ### Changed and fixed

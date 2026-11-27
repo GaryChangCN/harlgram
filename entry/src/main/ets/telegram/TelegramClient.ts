@@ -3,7 +3,7 @@ import { decodeRichBlocks } from './RichMessage';
 import { concealedMessageText } from '../model/MessagePresentation';
 import { MediaAttachment } from '../model/MediaModels';
 import { ChatRepository } from '../data/ChatRepository';
-import { ChatSummary, ChatMessage, Contact, MessagePermissions, MessageActionState, MessageActionKind } from '../model/ChatModels';
+import { TelegramLinkTarget, ChatSummary, ChatMessage, Contact, MessagePermissions, MessageActionState, MessageActionKind } from '../model/ChatModels';
 import { TdChat, TdMessage, TdUser, TdEvent, TdAuthorization, TdPosition, TdTransport, TelegramParameters, TelegramState, TelegramHistoryState, TdDraft, TdFile, TdPhotoSize, TdMessageProperties, TdTextEntity, TdMessageReply, TdContent, TdRichMessage } from './TdTypes';
 
 interface HistoryRequest { chatId: number; fromId: number; }
@@ -108,13 +108,74 @@ export class TelegramClient {
     if (!this.current.ready) { return Promise.reject(new Error('请先登录并等待连接完成')); }
     return new Promise<TdEvent>((resolve, reject) => {
       const key = this.request(method, params);
-      if (!key) { reject(new Error('无法发送存储请求，请重试')); return; }
+      if (!key) { reject(new Error('无法发送请求，请重试')); return; }
       this.managedKeys.add(key);
       if (this.managedKeys.size > 2048) {
         for (const oldKey of this.managedKeys) { if (!this.managedRequests.has(oldKey)) { this.managedKeys.delete(oldKey); if (this.managedKeys.size <= 1024) { break; } } }
       }
       this.managedRequests.set(key, { resolve: resolve, reject: reject, deadline: Date.now() + 30000 });
     });
+  }
+  private discoveryEpoch = 0;
+  private assertDiscovery(epoch: number): void {
+    if (epoch !== this.discoveryEpoch || !this.current.ready) { throw new Error('账户连接已变化，请重试'); }
+  }
+  private async discoveryChat(id: number, epoch: number): Promise<ChatSummary> {
+    if (!Number.isSafeInteger(id) || id === 0) { throw new Error('无权访问此会话'); }
+    const chat = this.chats.get(id) || await this.managedRequest('getChat', { chat_id: id }) as unknown as TdChat;
+    this.assertDiscovery(epoch);
+    if (chat['@type'] !== 'chat' || chat.id !== id) { throw new Error('无法加载会话'); }
+    this.chats.set(chat.id, chat);
+    return this.discoverySummary(chat);
+  }
+  async searchChats(query: string): Promise<ChatSummary[]> {
+    const epoch = this.discoveryEpoch;
+    const value = query.trim().replace(/^@/, '').slice(0, 128);
+    if (query.trim() && !value) { return []; }
+    const response = await this.managedRequest(value ? 'searchPublicChats' : 'searchRecentlyFoundChats',
+      value ? { query: value, type_filter: null } : { query: '', type_filter: null, limit: 50 });
+    this.assertDiscovery(epoch);
+    const ids = (response.chat_ids || []).filter((id: number, index: number, all: number[]) => Number.isSafeInteger(id) && id !== 0 && all.indexOf(id) === index);
+    const chats = await Promise.all(ids.map((id: number) => this.discoveryChat(id, epoch)));
+    this.assertDiscovery(epoch);
+    return chats;
+  }
+  async rememberSearch(chatId: string): Promise<void> {
+    const id = Number(chatId);
+    if (!Number.isSafeInteger(id) || id === 0 || !this.chats.has(id)) { return; }
+    await this.managedRequest('addRecentlyFoundChat', { chat_id: id });
+  }
+  async clearSearchHistory(): Promise<void> { await this.managedRequest('clearRecentlyFoundChats'); }
+  async removeSearchHistory(chatId: string): Promise<void> {
+    const id = Number(chatId);
+    if (!Number.isSafeInteger(id) || id === 0) { return; }
+    await this.managedRequest('removeRecentlyFoundChat', { chat_id: id });
+  }
+  async resolveTelegramLink(link: string): Promise<TelegramLinkTarget> {
+    const epoch = this.discoveryEpoch;
+    const type = await this.managedRequest('getInternalLinkType', { link: link });
+    this.assertDiscovery(epoch);
+    let id = 0;
+    let messageId = '';
+    if (type['@type'] === 'internalLinkTypePublicChat' || type['@type'] === 'internalLinkTypeBotStart') {
+      // Opening a bot must not implicitly send /start or accept a payload.
+      const result = await this.managedRequest('searchPublicChat', { username: type.chat_username || type.bot_username || '' });
+      this.assertDiscovery(epoch);
+      const chat = result as unknown as TdChat;
+      if (chat['@type'] !== 'chat' || !Number.isSafeInteger(chat.id) || chat.id === 0) { throw new Error('链接对应的会话不可用'); }
+      this.chats.set(chat.id, chat); id = chat.id;
+    } else if (type['@type'] === 'internalLinkTypeMessage') {
+      const info = await this.managedRequest('getMessageLinkInfo', { url: type.url || link });
+      this.assertDiscovery(epoch);
+      id = info.chat_id || 0;
+      if (info.message) {
+        this.repository.upsertMessage(this.mapMessage(info.message, false));
+        messageId = String(info.message.id);
+      }
+    } else { throw new Error('暂不支持此 Telegram 链接类型'); }
+    const chat = await this.discoveryChat(id, epoch);
+    this.assertDiscovery(epoch);
+    return { chat: chat, messageId: messageId };
   }
   async storageStatistics(): Promise<StorageUsage> { return await this.managedRequest('getStorageStatistics', { chat_limit: 10000 }) as unknown as StorageUsage; }
   async fastStorageStatistics(): Promise<FastStorageUsage> { return await this.managedRequest('getStorageStatisticsFast') as unknown as FastStorageUsage; }
@@ -163,6 +224,7 @@ export class TelegramClient {
 
   start(parameters: TelegramParameters): void {
     if (this.clientId !== 0) { this.fail('已有连接正在运行，请继续当前登录流程。'); return; }
+    this.discoveryEpoch++;
     this.parameters = parameters;
     this.authDeadline = 0;
     this.expiredAuthRequests.clear();
@@ -376,6 +438,7 @@ export class TelegramClient {
     } else if (phase === 'authorizationStateClosed') {
       this.current.phase = 'closed'; this.current.ready = false; this.current.connection = '连接已关闭';
       this.managedRequests.forEach((operation) => operation.reject(new Error('账户连接已关闭，请重新打开')));
+      this.discoveryEpoch++;
       this.managedRequests.clear(); this.managedKeys.clear(); this.automaticMedia.clear(); this.automaticMediaChats.clear(); this.manualMedia.clear(); this.streamingVideos.clear();
       this.clientId = 0; this.readyInitialized = false; this.chats.clear(); this.users.clear();
       this.activeChat = 0; this.openedChat = 0; this.historyRequests.clear(); this.pendingSends.clear();
@@ -681,11 +744,20 @@ export class TelegramClient {
     this.repository.updateSenderName(`chat:${chat.id}`, chat.title, this.color(chat.id));
     const position = chat.positions?.find((item: TdPosition) => item.list['@type'] === 'chatListMain');
     if ((!position || position.order === '0') && chat.id !== this.activeChat) { this.repository.removeChat(String(chat.id)); return; }
+    const summary = this.discoverySummary(chat);
+    const newlyVisible = !this.repository.getChats().some((item: ChatSummary) => item.id === summary.id);
+    this.repository.upsertChat(summary);
+    // updateNewChat can precede the first nonzero main-list position.
+    if (newlyVisible) { this.restoreRemoteDraft(chat.id, chat.draft_message); }
+  }
+
+  private discoverySummary(chat: TdChat): ChatSummary {
+    const position = chat.positions?.find((item: TdPosition) => item.list['@type'] === 'chatListMain');
     const saved = this.selfUserId > 0 && chat.type.user_id === this.selfUserId;
     const kind = saved ? 'saved' : chat.type['@type'] === 'chatTypePrivate' ? 'private' : chat.type.is_channel ? 'channel' : 'group';
     const user = chat.type.user_id ? this.users.get(chat.type.user_id) : undefined;
     const avatar = saved ? undefined : this.avatar(chat.photo?.small || user?.profile_photo?.small);
-    const summary: ChatSummary = {
+    return {
       id: String(chat.id), title: saved ? '收藏夹' : chat.title, subtitle: chat.last_message ? this.contentText(chat.last_message.content) : '暂无消息',
       avatar: saved ? '★' : chat.title.slice(0, 1), color: saved ? '#4098E6' : this.color(chat.id), kind: kind,
       time: chat.last_message ? this.time(chat.last_message.date) : '', unread: chat.unread_count || 0,
@@ -693,10 +765,6 @@ export class TelegramClient {
       online: user?.status?.['@type'] === 'userStatusOnline', order: position?.order || '0',
       avatarFileId: avatar?.id, avatarPath: avatar?.local.is_downloading_completed ? avatar.local.path : undefined
     };
-    const newlyVisible = !this.repository.getChats().some((item: ChatSummary) => item.id === summary.id);
-    this.repository.upsertChat(summary);
-    // updateNewChat can precede the first nonzero main-list position.
-    if (newlyVisible) { this.restoreRemoteDraft(chat.id, chat.draft_message); }
   }
 
   private mapMessage(message: TdMessage, autoDownload: boolean = true): ChatMessage {
@@ -1574,7 +1642,8 @@ export class TelegramClient {
     }
   }
   logOut(): void { if (this.current.ready) { this.request('logOut'); } }
-  close(): void { if (this.clientId) { this.request('close'); } }
+  close(): void {
+    this.discoveryEpoch++; if (this.clientId) { this.request('close'); } }
 
   private describeError(message: string, code: number): string {
     if (code === 401 && message.includes('Wrong database encryption key')) {

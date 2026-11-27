@@ -18,6 +18,8 @@ export interface ChatSummary {
   avatarFileId?: number;
 }
 
+export interface TelegramLinkTarget { chat: ChatSummary; messageId: string; }
+
 export interface MessageEntity { offset: number; length: number; type: string; url?: string; }
 export interface MessageLinkPreview { url: string; title: string; description: string; siteName: string; }
 

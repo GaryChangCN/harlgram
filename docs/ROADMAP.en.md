@@ -14,7 +14,7 @@ Real authentication, two-account switching, core message actions, rich display, 
 | --- | --- | --- |
 | P0 · Correctness | Cross-page reply/scroll anchors, full read semantics, concurrent drafts/sends, permissions/failure recovery | Real cross-client checks; no lost drafts, duplicate sends or fabricated delivery across chat/keyboard/network changes |
 | P0 · Media/cache reliability | More codecs/containers, non-faststart, weak/offline networks and audio interruptions; safe upload-staging reclamation | Synthetic-device coverage; missing chunks recover, tasks stop on close; reference-aware cleanup preserves pending/retry media |
-| P1 · Discovery/organization | Server global/in-chat search, archive, cloud folders, profiles/shared media | Genuine server results with correct paging/filtering/permissions and preserved navigation context |
+| P1 · Discovery/organization | Server message full-text/in-chat search, public-search failure/history account-isolation acceptance, archive, cloud folders, profiles/shared media | Genuine server results with correct paging/filtering/permissions and preserved navigation context |
 | P1 · Complete messaging | Arbitrary files, voice/music, stickers/GIFs, selection/reactions/pinning and full replies | Web A entry, TDLib implementation, native interaction and live exchange separately accepted |
 | P1 · Account completeness | Inactive synchronization/notifications; more unread/draft/file/logout isolation | Cleaning or logging out one account cannot affect another; stale updates cannot leak across accounts |
 | P2 · Settings/admin | Privacy/devices, groups/channels, roles/invites/members, more download exceptions | Server-permission-driven actions and explicit scope/confirmation for sensitive changes |

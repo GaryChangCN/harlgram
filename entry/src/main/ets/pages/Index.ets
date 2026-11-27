@@ -11,7 +11,7 @@ import { ComposerContextBar } from '../components/ComposerContextBar';
 import { ForwardChatSheet } from '../components/ForwardChatSheet';
 import { AttachmentService } from '../services/AttachmentService';
 import { MessageText } from '../components/MessageText';
-import { albumLayout, singleMediaSize, messagesGrouped, safeMessageLink, MediaFrame } from '../model/MessagePresentation';
+import { albumLayout, singleMediaSize, messagesGrouped, isTelegramLink, safeMessageLink, MediaFrame } from '../model/MessagePresentation';
 import { MediaViewer } from '../components/MediaViewer';
 import { MediaAttachment, mediaAlbumAt, mediaTime, mediaBytes } from '../model/MediaModels';
 import { NativeBottomTabsStyle } from '../components/NativeBottomTabsStyle';
@@ -89,6 +89,12 @@ struct Index {
   @State private accountSwitching: boolean = false;
   @State private telegram: TelegramState = { phase: 'idle', error: '', connection: '', ready: false };
   @State private searchText: string = '';
+  @State private discoveryChats: ChatSummary[] = [];
+  @State private searchLoading: boolean = false;
+  @State private searchError: string = '';
+  private searchGeneration: number = 0;
+  private searchTimer: number = -1;
+  private linkGeneration: number = 0;
   @State private chatSearchVisible: boolean = false;
   @State private searchBackgroundHeight: number = 0;
   @State private contactSearch: string = '';
@@ -253,6 +259,7 @@ struct Index {
   }
 
   aboutToDisappear(): void {
+    this.cancelSearchRequest(); this.linkGeneration++;
     WindowAppearance.setMediaOverlay(false).catch(() => {});
     this.chatSearchNeedsFocus = false;
     this.persistDraft();
@@ -397,7 +404,7 @@ struct Index {
     }
     this.processMessageActions();
     if (this.activeChat.id.length > 0) {
-      const chat = this.chats.find((item: ChatSummary) => item.id === this.activeChat.id);
+      const chat = this.chats.find((item: ChatSummary) => item.id === this.activeChat.id) || this.activeChat;
       if (chat) {
         this.activeChat = chat;
         this.historyState = this.isTelegram ? telegramService.getHistoryState(chat.id) :
@@ -920,6 +927,7 @@ struct Index {
   }
 
   private goBack(): void {
+    this.linkGeneration++;
     this.replyLocateGeneration++;
     this.pendingComposerFocusChatId = '';
     this.pendingLocateChatId = '';
@@ -938,6 +946,10 @@ struct Index {
   }
 
   private openChat(chat: ChatSummary): void {
+    this.linkGeneration++;
+    if (this.isTelegram && this.chatSearchVisible) {
+      telegramService.rememberSearch(chat.id).catch(() => this.toast('搜索记录未能保存'));
+    }
     this.chatSearchNeedsFocus = false;
     if (this.chatSearchVisible) { this.chatSearchController.stopEditing(); }
     this.replyLocateGeneration++;
@@ -1002,33 +1014,72 @@ struct Index {
     }
   }
 
-  private filteredChats(): ChatSummary[] {
+  private filteredChats(index: number = this.selectedFilter): ChatSummary[] {
     return this.chats.filter((chat: ChatSummary) => {
-      return this.selectedFilter === 0 ||
-        (this.selectedFilter === 1 && chat.unread > 0) ||
-        (this.selectedFilter === 2 && chat.kind === 'group') ||
-        (this.selectedFilter === 3 && chat.kind === 'channel');
+      return index === 0 ||
+        (index === 1 && chat.unread > 0) ||
+        (index === 2 && chat.kind === 'group') ||
+        (index === 3 && chat.kind === 'channel');
     });
   }
 
   private searchedChats(): ChatSummary[] {
-    const query = this.searchText.trim().toLowerCase();
-    return this.chats.filter((chat: ChatSummary) => query.length === 0 ||
-      chat.title.toLowerCase().includes(query) || chat.subtitle.toLowerCase().includes(query));
+    if (!this.searchText.trim()) { return this.discoveryChats; }
+    const query = this.searchText.trim().replace(/^@/, '').toLowerCase();
+    const local = this.chats.filter((chat: ChatSummary) => chat.title.toLowerCase().includes(query) || chat.subtitle.toLowerCase().includes(query));
+    return local.concat(this.discoveryChats.filter((chat: ChatSummary) => !local.some((item: ChatSummary) => item.id === chat.id)));
   }
-
+  private cancelSearchRequest(): void {
+    this.searchGeneration++;
+    if (this.searchTimer >= 0) { clearTimeout(this.searchTimer); this.searchTimer = -1; }
+  }
+  private queueSearch(): void {
+    this.cancelSearchRequest();
+    this.discoveryChats = []; this.searchError = ''; this.searchLoading = this.isTelegram;
+    this.searchTimer = setTimeout((): void => { this.searchTimer = -1; this.runSearch(); }, 300);
+  }
+  private async runSearch(): Promise<void> {
+    this.cancelSearchRequest();
+    if (!this.isTelegram || !this.chatSearchVisible) { this.searchLoading = false; return; }
+    const generation = this.searchGeneration;
+    const account = telegramService.activeAccount();
+    this.searchLoading = true; this.searchError = '';
+    try {
+      const chats = await telegramService.searchChats(this.searchText);
+      if (generation === this.searchGeneration && account === telegramService.activeAccount() && this.chatSearchVisible) { this.discoveryChats = chats; }
+    } catch (error) {
+      if (generation === this.searchGeneration && account === telegramService.activeAccount() && this.chatSearchVisible) { this.searchError = '搜索失败，请重试'; }
+    } finally {
+      if (generation === this.searchGeneration) { this.searchLoading = false; }
+    }
+  }
   private openChatSearch(): void {
     this.searchBackgroundHeight = this.chatPaneHeight;
-    this.searchText = '';
+    this.searchText = ''; this.discoveryChats = [];
     this.chatSearchNeedsFocus = true;
     this.chatSearchVisible = true;
+    this.runSearch();
   }
-
   private closeChatSearch(): void {
+    this.cancelSearchRequest(); this.linkGeneration++;
     this.chatSearchNeedsFocus = false;
     if (this.chatSearchVisible) { this.chatSearchController.stopEditing(); }
     this.chatSearchVisible = false;
-    this.searchText = '';
+    this.searchText = ''; this.discoveryChats = []; this.searchLoading = false; this.searchError = '';
+  }
+  private clearSearchHistory(): void {
+    this.getUIContext().getPromptAction().showDialog({ title: '清空搜索历史？', message: '仅清空最近搜索记录，不删除聊天或消息。',
+      buttons: [{ text: '取消', color: '#8493A5' }, { text: '清空', color: '#D56464' }] }).then(async (result) => {
+      if (result.index !== 1 || !this.chatSearchVisible) { return; }
+      const account = telegramService.activeAccount();
+      try { await telegramService.clearSearchHistory(); if (account === telegramService.activeAccount()) { this.runSearch(); } }
+      catch { this.toast('无法清空，请重试'); }
+    });
+  }
+  private async removeSearchHistory(chat: ChatSummary): Promise<void> {
+    const account = telegramService.activeAccount();
+    try { await telegramService.removeSearchHistory(chat.id); if (account === telegramService.activeAccount()) { this.runSearch(); } }
+    catch { this.toast('无法移除，请重试'); }
   }
 
   private focusChatSearch(): void {
@@ -1082,6 +1133,7 @@ struct Index {
     this.localError = '';
     this.searchText = '';
     this.contactSearch = '';
+    this.cancelSearchRequest(); this.linkGeneration++; this.discoveryChats = []; this.searchLoading = false;
     this.selectedFilter = 0;
     const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
     const operation = accountId.length > 0 ? telegramService.switchAccount(context, accountId) : telegramService.addAccount(context);
@@ -1283,17 +1335,6 @@ struct Index {
   }
 
   @Builder
-  private filterBar() {
-    Tabs({ index: $$this.selectedFilter }) {
-      ForEach(this.filters, (label: string, index: number) => {
-        TabContent() { Column() {}.height(0) }
-          .tabBar(SubTabBarStyle.of(index === 1 && this.unreadCount() > 0 ? label + ' ' + this.unreadCount() : label))
-      }, (label: string) => label)
-    }.width('100%').height(48).barHeight(48).barMode(BarMode.Fixed)
-      .scrollable(false).animationDuration(0).divider(null)
-  }
-
-  @Builder
   private chatRow(chat: ChatSummary) {
     Row({ space: 13 }) {
       if (chat.kind === 'saved') {
@@ -1363,21 +1404,43 @@ struct Index {
           .textFont({ size: 16 }).fontColor(this.ink()).placeholderColor(this.mutedInk())
           .backgroundColor(this.pageBackground()).cancelButton({ style: CancelButtonStyle.INPUT })
           .onChange((value: string) => {
-            this.searchText = value;
+            this.searchText = value; this.queueSearch();
             this.chatSearchScroller.scrollTo({ xOffset: 0, yOffset: 0, animation: false });
           })
-          .onSubmit(() => { this.chatSearchController.stopEditing(); })
+          .onSubmit(() => { this.chatSearchController.stopEditing(); this.runSearch(); })
           .onAppear(() => this.focusChatSearch()).accessibilityText('搜索会话')
         Button('取消', { type: ButtonType.Normal, buttonStyle: ButtonStyleMode.TEXTUAL }).height(44).width(52).fontSize(16)
           .padding(0).fontColor('#268BDE').backgroundColor(Color.Transparent)
           .onClick(() => this.closeChatSearch()).accessibilityText('取消搜索').id('cancel-chat-search')
       }.height(64).width('100%').padding({ left: 16, right: 8 })
       List({ scroller: this.chatSearchScroller }) {
-        if (this.searchedChats().length === 0) {
-          ListItem() { this.emptyState('没有找到会话', '试试其他关键词') }
+        if (!this.searchText.trim() && this.discoveryChats.length > 0) {
+          ListItem() {
+            Row() {
+              Text('最近搜索').fontSize(14).fontColor(this.mutedInk()).layoutWeight(1)
+              Button('清空', { buttonStyle: ButtonStyleMode.TEXTUAL }).onClick(() => this.clearSearchHistory())
+            }.padding({ left: 16, right: 8 })
+          }
+        }
+        if (this.searchLoading) {
+          ListItem() { Row({ space: 8 }) { LoadingProgress().width(24).height(24); Text('正在搜索').fontColor(this.mutedInk()) }.padding(16) }
+        }
+        if (this.searchError) {
+          ListItem() { Button(this.searchError, { buttonStyle: ButtonStyleMode.TEXTUAL }).onClick(() => this.runSearch()).width('100%') }
+        }
+        if (!this.searchLoading && !this.searchError && this.searchedChats().length === 0) {
+          ListItem() { this.emptyState(this.searchText.trim() ? '没有找到结果' : '暂无搜索历史', this.searchText.trim() ? '试试名称或 @用户名' : '') }
         }
         ForEach(this.searchedChats(), (chat: ChatSummary) => {
-          ListItem() { this.chatRow(chat) }
+          ListItem() {
+            Row() {
+              Column() { this.chatRow(chat) }.layoutWeight(1)
+              if (!this.searchText.trim()) {
+                Button({ buttonStyle: ButtonStyleMode.TEXTUAL }) { SymbolGlyph($r('sys.symbol.xmark')).fontSize(16).fontColor([this.mutedInk()]) }
+                  .width(44).height(44).onClick(() => this.removeSearchHistory(chat)).accessibilityText('移除搜索记录')
+              }
+            }
+          }
         }, (chat: ChatSummary) => this.chatRenderKey(chat))
       }.layoutWeight(1).width('100%').scrollBar(BarState.Off)
         .divider({ strokeWidth: 0.5, color: this.line(), startMargin: 82, endMargin: 16 })
@@ -1574,11 +1637,28 @@ struct Index {
   private messageBubbleColor(message: ChatMessage): string {
     return message.outgoing ? (this.darkMode ? '#244765' : '#DAEDFF') : this.surface();
   }
-  private openMessageLink(url: string): void {
+  private async openMessageLink(url: string): Promise<void> {
     const link = safeMessageLink(url);
     if (!link) { return; }
+    if (isTelegramLink(link)) {
+      if (!this.isTelegram || !this.telegram.ready) { this.toast('请先登录 Telegram'); return; }
+      const generation = ++this.linkGeneration;
+      const account = telegramService.activeAccount();
+      try {
+        const target = await telegramService.resolveTelegramLink(link);
+        if (generation !== this.linkGeneration || account !== telegramService.activeAccount()) { return; }
+        this.openChat(target.chat);
+        if (target.messageId) {
+          this.pendingBottomChatId = ''; this.wasAtBottom = false;
+          this.pendingLocateChatId = target.chat.id; this.pendingLocateMessageId = target.messageId;
+          setTimeout((): void => { this.scrollToReplyTarget(); }, 120);
+        }
+      } catch { if (generation === this.linkGeneration && account === telegramService.activeAccount()) { this.toast('无法打开此 Telegram 链接，可能无权访问或类型尚未支持'); } }
+      return;
+    }
     const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
-    context.openLink(link).catch(() => this.toast('无法打开此链接'));
+    const operation = /^https?:/i.test(link) ? context.openLink(link) : context.startAbility({ action: 'ohos.want.action.viewData', uri: link });
+    operation.catch(() => this.toast('无法打开此链接'));
   }
 
   @Builder
@@ -1695,7 +1775,7 @@ struct Index {
           }
         }.width(this.messageMediaWidth()).height(albumLayout(items, this.messageMediaWidth()).height)
         ForEach(items.filter((item: ChatMessage) => this.messageCaption(item).length > 0), (item: ChatMessage, captionIndex: number) => {
-          MessageText({ text: this.messageCaption(item), entities: item.entities || [], foreground: this.ink(), secondary: this.mutedInk(),
+          MessageText({ onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: this.messageCaption(item), entities: item.entities || [], foreground: this.ink(), secondary: this.mutedInk(),
             rightMetadata: true, metadata: captionIndex === items.filter((candidate: ChatMessage) => this.messageCaption(candidate).length > 0).length - 1 ?
               this.messageMetadata(items[items.length - 1]) : '', maxWidth: this.messageMediaWidth() - 16, dark: this.darkMode })
             .padding({ left: 8, right: 8, top: 5, bottom: 5 }).alignSelf(ItemAlign.Start)
@@ -1750,7 +1830,7 @@ struct Index {
                     }
                   }
                   if (block.text) {
-                    MessageText({ text: block.text, entities: block.entities, foreground: this.ink(), secondary: this.mutedInk(),
+                    MessageText({ onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: block.text, entities: block.entities, foreground: this.ink(), secondary: this.mutedInk(),
                     textSize: block.kind === 'heading' ? block.level === 1 ? 18 : block.level === 2 ? 16 : 15 : 15,
                       metadata: blockIndex === (message.richBlocks?.length || 0) - 1 ? this.messageMetadata(message) : '',
                       maxWidth: this.messageMaxWidth() - 16, dark: this.darkMode })
@@ -1758,7 +1838,7 @@ struct Index {
                 } else if (block.kind === 'divider') {
                   Divider().color(this.line()).width(this.messageMaxWidth() - 16)
                 } else {
-                  MessageText({ text: block.text, entities: block.entities, foreground: this.ink(), secondary: this.mutedInk(),
+                  MessageText({ onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: block.text, entities: block.entities, foreground: this.ink(), secondary: this.mutedInk(),
                     textSize: block.kind === 'heading' ? block.level === 1 ? 18 : block.level === 2 ? 16 : 15 : 15,
                     metadata: blockIndex === (message.richBlocks?.length || 0) - 1 ? this.messageMetadata(message) : '',
                     maxWidth: this.messageMaxWidth() - 16, dark: this.darkMode })
@@ -1792,7 +1872,7 @@ struct Index {
               Text(this.messageMetadata(message)).fontSize(11).fontColor(this.mutedInk()).alignSelf(ItemAlign.End)
             }.padding(5)
           } else if (this.messageCaption(message).length > 0) {
-            MessageText({ text: this.messageCaption(message), entities: message.entities || [], foreground: this.ink(),
+            MessageText({ onTelegramLink: (link: string) => { this.openMessageLink(link); }, text: this.messageCaption(message), entities: message.entities || [], foreground: this.ink(),
               secondary: message.status === 'failed' ? '#D56464' : this.mutedInk(),
               rightMetadata: !!message.mediaKind, metadata: message.linkPreview ? '' : this.messageMetadata(message),
               maxWidth: message.mediaKind ? this.singleWidth(message) - 16 : this.messageMaxWidth() - 16, dark: this.darkMode })
@@ -2140,29 +2220,30 @@ struct Index {
 
   @Builder
   private chatsBody() {
-      this.filterBar()
-      if (this.isTelegram && this.telegram.connection.length > 0 && this.telegram.connection !== '已连接') {
-        Text(this.telegram.connection).fontSize(12).fontColor(this.mutedInk())
-          .width('100%').padding({ top: 7, bottom: 7 }).textAlign(TextAlign.Center)
-      }
-      List() {
-        if (this.filteredChats().length === 0) {
-          ListItem() {
-            this.emptyState(this.selectedFilter === 1 ? '没有未读消息' : '没有找到会话', '可从联系人开始聊天')
-          }
-        }
-        ForEach(this.filteredChats(), (chat: ChatSummary) => {
-          ListItem() { this.chatRow(chat) }
-        }, (chat: ChatSummary) => this.chatRenderKey(chat))
-      }.layoutWeight(1).width('100%').edgeEffect(EdgeEffect.Spring)
-        .divider({ strokeWidth: 0.5, color: this.line(), startMargin: 82, endMargin: 16 }).contentEndOffset(84)
-        .scrollBar(BarState.Off)
-        .onReachEnd(() => {
-          if (this.isTelegram && !this.chatSearchVisible && this.currentTab === 0 && this.page === 'home') {
-            telegramService.loadMoreChats();
-          }
-        })
-
+    if (this.isTelegram && this.telegram.connection.length > 0 && this.telegram.connection !== '已连接') {
+      Text(this.telegram.connection).fontSize(12).fontColor(this.mutedInk())
+        .width('100%').padding({ top: 7, bottom: 7 }).textAlign(TextAlign.Center)
+    }
+    Tabs({ index: $$this.selectedFilter }) {
+      ForEach(this.filters, (label: string, index: number) => {
+        TabContent() {
+          List() {
+            if (this.filteredChats(index).length === 0) {
+              ListItem() { this.emptyState(index === 1 ? '没有未读消息' : '没有找到会话', '可从联系人开始聊天') }
+            }
+            ForEach(this.filteredChats(index), (chat: ChatSummary) => {
+              ListItem() { this.chatRow(chat) }
+            }, (chat: ChatSummary) => this.chatRenderKey(chat))
+          }.width('100%').height('100%').edgeEffect(EdgeEffect.Spring)
+            .divider({ strokeWidth: 0.5, color: this.line(), startMargin: 82, endMargin: 16 }).contentEndOffset(84)
+            .scrollBar(BarState.Off)
+            .onReachEnd(() => {
+              if (this.isTelegram && !this.chatSearchVisible && this.currentTab === 0 && this.page === 'home' && this.selectedFilter === index) { telegramService.loadMoreChats(); }
+            })
+        }.tabBar(SubTabBarStyle.of(index === 1 && this.unreadCount() > 0 ? label + ' ' + this.unreadCount() : label))
+      }, (label: string) => label)
+    }.width('100%').layoutWeight(1).barHeight(56).barMode(BarMode.Fixed)
+      .scrollable(true).animationDuration(200).divider(null)
   }
 
   @Builder

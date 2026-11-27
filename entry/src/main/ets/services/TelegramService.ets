@@ -10,7 +10,7 @@ import { TelegramClient } from '../telegram/TelegramClient';
 import { TdTransport, TelegramState, TelegramParameters, TelegramHistoryState } from '../telegram/TdTypes';
 import { CredentialVault, TelegramCredentials } from './CredentialVault';
 import { AttachmentService } from './AttachmentService';
-import { Contact, MessagePermissions, MessageActionState } from '../model/ChatModels';
+import { TelegramLinkTarget, ChatSummary, Contact, MessagePermissions, MessageActionState } from '../model/ChatModels';
 import { sessionStorageDirectory } from '../model/SessionStorage';
 import { AccountStore, AccountProfile, AccountRegistry } from './AccountStore';
 import { TELEGRAM_API_ID, TELEGRAM_API_HASH } from '../config/TelegramBuildConfig';
@@ -235,6 +235,11 @@ class TelegramService {
   sendPhoto(id: string, path: string, caption: string): boolean { return this.client.sendPhoto(id, path, caption); }
   leaveChat(): void { this.client.leaveChat(); }
   setForeground(value: boolean): void { this.client.setForeground(value); if (value) { this.storageManager.foreground(); } }
+  searchChats(query: string): Promise<ChatSummary[]> { return this.client.searchChats(query); }
+  rememberSearch(id: string): Promise<void> { return this.client.rememberSearch(id); }
+  clearSearchHistory(): Promise<void> { return this.client.clearSearchHistory(); }
+  removeSearchHistory(id: string): Promise<void> { return this.client.removeSearchHistory(id); }
+  resolveTelegramLink(link: string): Promise<TelegramLinkTarget> { return this.client.resolveTelegramLink(link); }
   openContact(id: string): string { return this.client.openContact(id); }
   openSavedMessages(): string { return this.client.openSavedMessages(); }
   getCurrentUser(): Contact | undefined { return this.client.getCurrentUser(); }

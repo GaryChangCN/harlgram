@@ -56,6 +56,12 @@
 <article class="doc-content" data-doc-language="zh" lang="zh-CN">
 <h1>更新日志</h1>
 <p>本文件记录已合入源码的变化，不代表已发布可安装 HAP。<a href="features.html">现有功能</a> 说明当前能力和验证边界，<a href="roadmap.html">路线图</a> 说明后续计划。English: <a href="changelog.html">CHANGELOG.en.md</a>。</p>
+<h2>未发布 · 2026-11-27</h2>
+<ul>
+<li>修复聊天分类栏裁切，改为官方 Tabs 的真实内容页，支持左右滑动切换。</li>
+<li>t.me 等 Telegram 链接使用应用内路由，支持公开用户名/Bot 与消息链接；不自动启动 Bot 或加入群，其他链接类型仍有明确边界。</li>
+<li>新增服务端公开 Bot/用户/群/频道搜索、TDLib 账户内最近搜索及单项移除/清空，含防抖、超时、重试和旧响应隔离；本轮真机服务端验证状态见 docs/STATUS.md。</li>
+</ul>
 <h2>未发布 · 2026-11-01</h2>
 <h3>调整与修复</h3>
 <ul>
@@ -101,6 +107,12 @@
 <article class="doc-content" data-doc-language="en" lang="en" hidden>
 <h1>Changelog</h1>
 <p>This records source changes, not an installable HAP release. See <a href="features.html">features</a> for current scope and evidence, and the <a href="roadmap.html">roadmap</a> for plans. <a href="changelog.html">中文</a>.</p>
+<h2>Unreleased · 2026-11-27</h2>
+<ul>
+<li>Fix clipped chat categories with real native tab content and horizontal switching.</li>
+<li>Route Telegram username/bot/message links inside the app without automatically starting bots or joining chats; other link types remain bounded.</li>
+<li>Add server public bot/user/group/channel discovery and account-scoped TDLib recent results, removal/clearing, debounce, timeout/retry and stale-response isolation. See docs/STATUS.md for current live-device evidence.</li>
+</ul>
 <h2>Unreleased · 2026-11-01</h2>
 <h3>Changed and fixed</h3>
 <ul>

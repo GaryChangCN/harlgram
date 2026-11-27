@@ -66,7 +66,7 @@
 <tbody>
 <tr><td>登录</td><td>国家/区号与手机号分离，验证码、已有两步密码、邮箱认证；注册状态、重发、30 秒超时与错误出口</td><td>两个真实账户登录、覆盖安装和正常重启保持</td><td>注册、所有收码渠道和异常恢复并未逐一真实验收</td></tr>
 <tr><td>多账户</td><td>二级账户管理、头像、添加/切换；各账户凭据、加密数据库与下载策略隔离；未完成登录不列入账户</td><td>两个账户往返、冷启动恢复及头像保持</td><td>仅活动账户连接；非活动账户实时通知、完整退出/草稿/未读隔离仍待更多验收</td></tr>
-<tr><td>会话与联系人</td><td>真实列表、头像、未读、草稿摘要、历史分页，已有联系人与收藏夹；置顶/静音入口</td><td>真实列表与会话打开、历史、草稿、头像</td><td>搜索/筛选仅已加载数据；没有服务端全局搜索、云端文件夹和完整归档</td></tr>
+<tr><td>会话与联系人</td><td>真实列表、头像、未读、草稿摘要、历史分页，已有联系人与收藏夹；置顶/静音入口</td><td>真实列表与会话打开、历史、草稿、头像</td><td>新增服务端公开 Bot/用户/群/频道搜索、账户内最近搜索与清理；编译/领域回归已通过，服务端真机验收进行中。消息全文搜索、云端文件夹和完整归档仍缺失</td></tr>
 <tr><td>文本与消息操作</td><td>收发与发送状态、回复、编辑、转发、按权限删除、复制入口</td><td>文本收发，回复/编辑、转发到收藏夹、仅为自己删除在真机和 Web 同账号核对</td><td>复制入口未单独实机执行；跨页引用定位、完整已读语义、多选/反应及复杂权限待补</td></tr>
 <tr><td>消息展示</td><td>原生富文本、常见 RichMessage 区块、群发送者/头像、连续发言、日期、转发与回复摘要</td><td>三组真实群聊只读对照；合成媒体/草稿回归</td><td>复杂区块、完整贴纸/GIF 与其他特殊消息不能算全面支持</td></tr>
 <tr><td>图片与相册</td><td>系统最多 10 项图片/视频混选、说明、移除、分组发送，网格、前后浏览、图片缩放及确认后保存</td><td>双向照片/视频相册与独立视频，系统保存、双击缩放</td><td>原文件、质量/编辑/重排、HEIF、连续双指手势和更多失败场景待完善</td></tr>
@@ -79,7 +79,7 @@
 </table></div>
 <h2>明确尚未支持</h2>
 <ul>
-<li>服务端全局/聊天内搜索、真实云端文件夹、完整归档与资料/共享媒体。</li>
+<li>服务端消息全文/聊天内搜索、真实云端文件夹、完整归档与资料/共享媒体。</li>
 <li>任意文件、语音/音乐完整收发，完整贴纸/GIF 交互、消息多选/反应、群/频道管理。</li>
 <li>后台推送与可靠离线通知、语音视频通话、Stories、完整隐私/设备会话管理。</li>
 <li>画中画、字幕/多音轨、质量切换及全部设备形态验收。</li>
@@ -102,7 +102,7 @@
 <tbody>
 <tr><td>Authentication</td><td>Separate country/calling-code and phone fields, verification code, existing two-step password and email states; registration/resend branches and 30-second errors</td><td>Two real accounts, update installs and normal restart retention</td><td>Not every registration, delivery channel or recovery case has live coverage</td></tr>
 <tr><td>Multiple accounts</td><td>Nested account manager with avatars, add/switch, isolated credentials/database/download policies; pending logins stay private</td><td>Round trips between two accounts and cold-start/avatar retention</td><td>Only the active account connects; inactive notifications and full logout/draft/unread isolation need more coverage</td></tr>
-<tr><td>Chats and contacts</td><td>Real chats, avatars, unread/draft previews, history paging, existing contacts, Saved Messages, pin/mute entries</td><td>Real navigation, history, drafts and avatars</td><td>Search/filter cover loaded data; no server search, cloud folders or complete archive</td></tr>
+<tr><td>Chats and contacts</td><td>Real chats, avatars, unread/draft previews, history paging, existing contacts, Saved Messages, pin/mute entries</td><td>Real navigation, history, drafts and avatars</td><td>Public bot/user/group/channel search and account-scoped recent results/clearing added; build/domain checks passed, live device verification pending. No message full-text search, cloud folders or complete archive</td></tr>
 <tr><td>Text and actions</td><td>Messaging/send states, reply, edit, forward, permission-aware delete and copy entry</td><td>Device/Web checks for text, reply/edit, forwarding to Saved Messages and delete-for-self</td><td>Copy not independently device-tested; precise cross-page reply navigation, full read semantics, selection/reactions and permissions remain</td></tr>
 <tr><td>Message display</td><td>Native entities, common RichMessage blocks, group senders/avatars, grouping, dates, forwarding/reply previews</td><td>Read-only comparisons across three real groups; synthetic media regressions</td><td>Complex blocks and complete sticker/GIF/special-message handling remain incomplete</td></tr>
 <tr><td>Photos and albums</td><td>Up to 10 system-selected photos/videos, caption/removal, album sending/grid, browsing, zoom and confirmed export</td><td>Mixed albums in both directions, standalone video, export and double-tap zoom</td><td>Originals, quality/editing/reordering, HEIF, continuous pinch and more failure cases remain</td></tr>
@@ -115,7 +115,7 @@
 </table></div>
 <h2>Not yet supported</h2>
 <ul>
-<li>Server global/in-chat search, cloud folders, full archive/profiles/shared media.</li>
+<li>Server message full-text/in-chat search, cloud folders, full archive/profiles/shared media.</li>
 <li>Arbitrary files, complete voice/music and sticker/GIF workflows, message selection/reactions, group/channel administration.</li>
 <li>Background push/reliable offline alerts, calls, Stories and complete privacy/device-session management.</li>
 <li>PiP, subtitles/multiple tracks, quality switching and all device forms.</li>
