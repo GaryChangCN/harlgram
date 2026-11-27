@@ -6,7 +6,7 @@ This records source changes, not an installable HAP release. See [features](docs
 
 - Fix clipped chat categories with real native tab content and horizontal switching.
 - Route Telegram username/bot/message links inside the app without automatically starting bots or joining chats; other link types remain bounded.
-- Add server public bot/user/group/channel discovery and account-scoped TDLib recent results, removal/clearing, debounce, timeout/retry and stale-response isolation. See docs/STATUS.md for current live-device evidence.
+- Add server public bot/user/group/channel discovery and account-scoped TDLib recent results, removal/clearing, debounce, timeout/retry and stale-response isolation. Results can show usernames and bot identity. A physical device verified public bot discovery, opening its chat, and retaining and clearing recent results after restart.
 
 ## Unreleased · 2026-11-01
 

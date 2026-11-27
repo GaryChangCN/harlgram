@@ -60,7 +60,7 @@
 <ul>
 <li>修复聊天分类栏裁切，改为官方 Tabs 的真实内容页，支持左右滑动切换。</li>
 <li>t.me 等 Telegram 链接使用应用内路由，支持公开用户名/Bot 与消息链接；不自动启动 Bot 或加入群，其他链接类型仍有明确边界。</li>
-<li>新增服务端公开 Bot/用户/群/频道搜索、TDLib 账户内最近搜索及单项移除/清空，含防抖、超时、重试和旧响应隔离；本轮真机服务端验证状态见 docs/STATUS.md。</li>
+<li>新增服务端公开 Bot/用户/群/频道搜索、TDLib 账户内最近搜索及单项移除/清空，含防抖、超时、重试和旧响应隔离；搜索结果可显示用户名和机器人身份。真机已验证公开 Bot 搜索、打开会话以及最近搜索跨重启保留和清空。</li>
 </ul>
 <h2>未发布 · 2026-11-01</h2>
 <h3>调整与修复</h3>
@@ -111,7 +111,7 @@
 <ul>
 <li>Fix clipped chat categories with real native tab content and horizontal switching.</li>
 <li>Route Telegram username/bot/message links inside the app without automatically starting bots or joining chats; other link types remain bounded.</li>
-<li>Add server public bot/user/group/channel discovery and account-scoped TDLib recent results, removal/clearing, debounce, timeout/retry and stale-response isolation. See docs/STATUS.md for current live-device evidence.</li>
+<li>Add server public bot/user/group/channel discovery and account-scoped TDLib recent results, removal/clearing, debounce, timeout/retry and stale-response isolation. Results can show usernames and bot identity. A physical device verified public bot discovery, opening its chat, and retaining and clearing recent results after restart.</li>
 </ul>
 <h2>Unreleased · 2026-11-01</h2>
 <h3>Changed and fixed</h3>

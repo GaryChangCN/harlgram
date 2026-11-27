@@ -1,6 +1,6 @@
 # Available features
 
-Updated: 2026-11-01. Harlgram is an actively developed native third-party Telegram client for HarmonyOS NEXT. It does not yet have full Telegram Web A parity. See the [roadmap](ROADMAP.en.md), [changelog](../CHANGELOG.en.md), and detailed [Web A parity matrix](TELEGRAM_WEB_PARITY.md).
+Updated: 2026-11-27. Harlgram is an actively developed native third-party Telegram client for HarmonyOS NEXT. It does not yet have full Telegram Web A parity. See the [roadmap](ROADMAP.en.md), [changelog](../CHANGELOG.en.md), and detailed [Web A parity matrix](TELEGRAM_WEB_PARITY.md).
 
 ## Reading the status
 
@@ -12,7 +12,7 @@ Implemented means real protocol behavior and native interactions exist. Device-v
 | --- | --- | --- | --- |
 | Authentication | Separate country/calling-code and phone fields, verification code, existing two-step password and email states; registration/resend branches and 30-second errors | Two real accounts, update installs and normal restart retention | Not every registration, delivery channel or recovery case has live coverage |
 | Multiple accounts | Nested account manager with avatars, add/switch, isolated credentials/database/download policies; pending logins stay private | Round trips between two accounts and cold-start/avatar retention | Only the active account connects; inactive notifications and full logout/draft/unread isolation need more coverage |
-| Chats and contacts | Real chats, avatars, unread/draft previews, history paging, existing contacts, Saved Messages, pin/mute entries | Real navigation, history, drafts and avatars | Public bot/user/group/channel search and account-scoped recent results/clearing added; build/domain checks passed, live device verification pending. No message full-text search, cloud folders or complete archive |
+| Chats and contacts | Real chats, avatars, unread/draft previews, history paging, existing contacts, Saved Messages, pin/mute entries | Real navigation, history, drafts and avatars | Public bot/user/group/channel search and account-scoped recent results/clearing added; a physical device found a public bot on the server and opened its chat, retained recent results after restart, and handled both cancel and confirm when clearing history. No message full-text search, cloud folders or complete archive |
 | Text and actions | Messaging/send states, reply, edit, forward, permission-aware delete and copy entry | Device/Web checks for text, reply/edit, forwarding to Saved Messages and delete-for-self | Copy not independently device-tested; precise cross-page reply navigation, full read semantics, selection/reactions and permissions remain |
 | Message display | Native entities, common RichMessage blocks, group senders/avatars, grouping, dates, forwarding/reply previews | Read-only comparisons across three real groups; synthetic media regressions | Complex blocks and complete sticker/GIF/special-message handling remain incomplete |
 | Photos and albums | Up to 10 system-selected photos/videos, caption/removal, album sending/grid, browsing, zoom and confirmed export | Mixed albums in both directions, standalone video, export and double-tap zoom | Originals, quality/editing/reordering, HEIF, continuous pinch and more failure cases remain |

@@ -55,7 +55,7 @@
   <main id="main" class="doc-layout container">
 <article class="doc-content" data-doc-language="zh" lang="zh-CN">
 <h1>现有功能</h1>
-<p>更新：2026-11-01。Harlgram 是开发中的 HarmonyOS NEXT 原生 Telegram 第三方客户端，尚未全面对齐 Telegram Web A。本页说明实际能力与边界；<a href="roadmap.html">路线图</a> 说明后续计划，<a href="changelog.html">更新日志</a> 记录变化，<a href="https://github.com/GaryChangCN/harlgram/blob/main/docs/TELEGRAM_WEB_PARITY.md">逐项 Web A 对齐矩阵</a> 提供更细的功能入口与验收条件。</p>
+<p>更新：2026-11-27。Harlgram 是开发中的 HarmonyOS NEXT 原生 Telegram 第三方客户端，尚未全面对齐 Telegram Web A。本页说明实际能力与边界；<a href="roadmap.html">路线图</a> 说明后续计划，<a href="changelog.html">更新日志</a> 记录变化，<a href="https://github.com/GaryChangCN/harlgram/blob/main/docs/TELEGRAM_WEB_PARITY.md">逐项 Web A 对齐矩阵</a> 提供更细的功能入口与验收条件。</p>
 <h2>如何理解状态</h2>
 <p>「已实现」是有真实协议与原生交互；「真机验证」只覆盖列出的动作和设备；「部分」表示仍有明确缺口。宿主测试、SDK 编译、设备启动与真实服务端同步分别记录，不能互相替代。当前主要验收手机单栏与阔折叠真机未展开窗口，不由单一场景推断所有编码、账户或设备均通过。</p>
 <h2>功能与验证范围</h2>
@@ -66,7 +66,7 @@
 <tbody>
 <tr><td>登录</td><td>国家/区号与手机号分离，验证码、已有两步密码、邮箱认证；注册状态、重发、30 秒超时与错误出口</td><td>两个真实账户登录、覆盖安装和正常重启保持</td><td>注册、所有收码渠道和异常恢复并未逐一真实验收</td></tr>
 <tr><td>多账户</td><td>二级账户管理、头像、添加/切换；各账户凭据、加密数据库与下载策略隔离；未完成登录不列入账户</td><td>两个账户往返、冷启动恢复及头像保持</td><td>仅活动账户连接；非活动账户实时通知、完整退出/草稿/未读隔离仍待更多验收</td></tr>
-<tr><td>会话与联系人</td><td>真实列表、头像、未读、草稿摘要、历史分页，已有联系人与收藏夹；置顶/静音入口</td><td>真实列表与会话打开、历史、草稿、头像</td><td>新增服务端公开 Bot/用户/群/频道搜索、账户内最近搜索与清理；编译/领域回归已通过，服务端真机验收进行中。消息全文搜索、云端文件夹和完整归档仍缺失</td></tr>
+<tr><td>会话与联系人</td><td>真实列表、头像、未读、草稿摘要、历史分页，已有联系人与收藏夹；置顶/静音入口</td><td>真实列表与会话打开、历史、草稿、头像</td><td>新增服务端公开 Bot/用户/群/频道搜索、账户内最近搜索与清理；真机已从服务端找到公开 Bot 并打开会话，最近搜索跨重启保留，取消和确认清空均已验证。消息全文搜索、云端文件夹和完整归档仍缺失</td></tr>
 <tr><td>文本与消息操作</td><td>收发与发送状态、回复、编辑、转发、按权限删除、复制入口</td><td>文本收发，回复/编辑、转发到收藏夹、仅为自己删除在真机和 Web 同账号核对</td><td>复制入口未单独实机执行；跨页引用定位、完整已读语义、多选/反应及复杂权限待补</td></tr>
 <tr><td>消息展示</td><td>原生富文本、常见 RichMessage 区块、群发送者/头像、连续发言、日期、转发与回复摘要</td><td>三组真实群聊只读对照；合成媒体/草稿回归</td><td>复杂区块、完整贴纸/GIF 与其他特殊消息不能算全面支持</td></tr>
 <tr><td>图片与相册</td><td>系统最多 10 项图片/视频混选、说明、移除、分组发送，网格、前后浏览、图片缩放及确认后保存</td><td>双向照片/视频相册与独立视频，系统保存、双击缩放</td><td>原文件、质量/编辑/重排、HEIF、连续双指手势和更多失败场景待完善</td></tr>
@@ -91,7 +91,7 @@
 </article>
 <article class="doc-content" data-doc-language="en" lang="en" hidden>
 <h1>Available features</h1>
-<p>Updated: 2026-11-01. Harlgram is an actively developed native third-party Telegram client for HarmonyOS NEXT. It does not yet have full Telegram Web A parity. See the <a href="roadmap.html">roadmap</a>, <a href="changelog.html">changelog</a>, and detailed <a href="https://github.com/GaryChangCN/harlgram/blob/main/docs/TELEGRAM_WEB_PARITY.md">Web A parity matrix</a>.</p>
+<p>Updated: 2026-11-27. Harlgram is an actively developed native third-party Telegram client for HarmonyOS NEXT. It does not yet have full Telegram Web A parity. See the <a href="roadmap.html">roadmap</a>, <a href="changelog.html">changelog</a>, and detailed <a href="https://github.com/GaryChangCN/harlgram/blob/main/docs/TELEGRAM_WEB_PARITY.md">Web A parity matrix</a>.</p>
 <h2>Reading the status</h2>
 <p>Implemented means real protocol behavior and native interactions exist. Device-verified covers only the named actions and hardware. Partial means known gaps remain. Host tests, SDK builds, device launches, and server synchronization are different evidence. Current acceptance prioritizes the single-column phone and the folded wide-fold device, not every format or device.</p>
 <h2>Capabilities and evidence</h2>
@@ -102,7 +102,7 @@
 <tbody>
 <tr><td>Authentication</td><td>Separate country/calling-code and phone fields, verification code, existing two-step password and email states; registration/resend branches and 30-second errors</td><td>Two real accounts, update installs and normal restart retention</td><td>Not every registration, delivery channel or recovery case has live coverage</td></tr>
 <tr><td>Multiple accounts</td><td>Nested account manager with avatars, add/switch, isolated credentials/database/download policies; pending logins stay private</td><td>Round trips between two accounts and cold-start/avatar retention</td><td>Only the active account connects; inactive notifications and full logout/draft/unread isolation need more coverage</td></tr>
-<tr><td>Chats and contacts</td><td>Real chats, avatars, unread/draft previews, history paging, existing contacts, Saved Messages, pin/mute entries</td><td>Real navigation, history, drafts and avatars</td><td>Public bot/user/group/channel search and account-scoped recent results/clearing added; build/domain checks passed, live device verification pending. No message full-text search, cloud folders or complete archive</td></tr>
+<tr><td>Chats and contacts</td><td>Real chats, avatars, unread/draft previews, history paging, existing contacts, Saved Messages, pin/mute entries</td><td>Real navigation, history, drafts and avatars</td><td>Public bot/user/group/channel search and account-scoped recent results/clearing added; a physical device found a public bot on the server and opened its chat, retained recent results after restart, and handled both cancel and confirm when clearing history. No message full-text search, cloud folders or complete archive</td></tr>
 <tr><td>Text and actions</td><td>Messaging/send states, reply, edit, forward, permission-aware delete and copy entry</td><td>Device/Web checks for text, reply/edit, forwarding to Saved Messages and delete-for-self</td><td>Copy not independently device-tested; precise cross-page reply navigation, full read semantics, selection/reactions and permissions remain</td></tr>
 <tr><td>Message display</td><td>Native entities, common RichMessage blocks, group senders/avatars, grouping, dates, forwarding/reply previews</td><td>Read-only comparisons across three real groups; synthetic media regressions</td><td>Complex blocks and complete sticker/GIF/special-message handling remain incomplete</td></tr>
 <tr><td>Photos and albums</td><td>Up to 10 system-selected photos/videos, caption/removal, album sending/grid, browsing, zoom and confirmed export</td><td>Mixed albums in both directions, standalone video, export and double-tap zoom</td><td>Originals, quality/editing/reordering, HEIF, continuous pinch and more failure cases remain</td></tr>
