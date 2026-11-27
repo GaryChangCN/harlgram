@@ -12,6 +12,8 @@ export interface ChatSummary {
   pinned: boolean;
   muted: boolean;
   online: boolean;
+  username?: string;
+  isBot?: boolean;
   order?: string;
   draft?: string;
   avatarPath?: string;

@@ -762,7 +762,8 @@ export class TelegramClient {
       avatar: saved ? '★' : chat.title.slice(0, 1), color: saved ? '#4098E6' : this.color(chat.id), kind: kind,
       time: chat.last_message ? this.time(chat.last_message.date) : '', unread: chat.unread_count || 0,
       pinned: position?.is_pinned || false, muted: (chat.notification_settings?.mute_for || 0) > 0,
-      online: user?.status?.['@type'] === 'userStatusOnline', order: position?.order || '0',
+      username: user?.usernames?.active_usernames?.[0], isBot: user?.type?.['@type'] === 'userTypeBot',
+      online: user?.type?.['@type'] !== 'userTypeBot' && user?.status?.['@type'] === 'userStatusOnline', order: position?.order || '0',
       avatarFileId: avatar?.id, avatarPath: avatar?.local.is_downloading_completed ? avatar.local.path : undefined
     };
   }

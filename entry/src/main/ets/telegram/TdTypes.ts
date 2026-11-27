@@ -81,6 +81,8 @@ export interface TdChat extends TdType {
 export interface TdUser extends TdType {
   id: number; first_name: string; last_name: string; status: TdType; is_contact?: boolean;
   profile_photo?: TdProfilePhoto | null;
+  type?: TdType;
+  usernames?: { active_usernames: string[]; };
 }
 export interface TdAuthorization extends TdType {
   password_hint?: string; email_address_pattern?: string; link?: string;

@@ -73,3 +73,9 @@ test('a bare at sign is not interpreted as a request for recent private results'
  const f=fixture();assert.deepEqual(await f.client.searchChats('@'),[]);
  assert.equal(f.last('searchRecentlyFoundChats'),undefined);
 });
+
+test('bot search preserves public usernames and bot identity instead of human presence',async()=>{
+ const f=fixture();f.push({'@type':'updateUser',user:{'@type':'user',id:707,first_name:'Fixture',last_name:'',status:{'@type':'userStatusOnline'},type:{'@type':'userTypeBot'},usernames:{active_usernames:['fixture_bot']}}});
+ const pending=f.client.searchChats('fixture_bot');f.reply(f.last('searchPublicChats'),{'@type':'chats',chat_ids:[707]});await tick();f.reply(f.last('getChat'),chat(707));
+ const result=(await pending)[0];assert.equal(result.username,'fixture_bot');assert.equal(result.isBot,true);assert.equal(result.online,false);
+});

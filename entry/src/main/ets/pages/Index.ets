@@ -298,7 +298,7 @@ struct Index {
   }
 
   private chatRenderKey(chat: ChatSummary): string {
-    return `${chat.id}:${this.fingerprint(`${chat.title}|${chat.subtitle}|${chat.avatarPath || ''}|${chat.avatar}|${chat.color}|${chat.time}|${chat.unread}|${chat.pinned}|${chat.muted}|${chat.online}|${chat.kind}`)}`;
+    return `${chat.id}:${this.fingerprint(`${chat.title}|${chat.subtitle}|${chat.avatarPath || ''}|${chat.avatar}|${chat.color}|${chat.time}|${chat.unread}|${chat.pinned}|${chat.muted}|${chat.online}|${chat.kind}|${chat.username || ''}|${chat.isBot}`)}`;
   }
 
   private contactRenderKey(contact: Contact): string {
@@ -1026,7 +1026,7 @@ struct Index {
   private searchedChats(): ChatSummary[] {
     if (!this.searchText.trim()) { return this.discoveryChats; }
     const query = this.searchText.trim().replace(/^@/, '').toLowerCase();
-    const local = this.chats.filter((chat: ChatSummary) => chat.title.toLowerCase().includes(query) || chat.subtitle.toLowerCase().includes(query));
+    const local = this.chats.filter((chat: ChatSummary) => chat.title.toLowerCase().includes(query) || (chat.username || '').toLowerCase().includes(query) || chat.subtitle.toLowerCase().includes(query));
     return local.concat(this.discoveryChats.filter((chat: ChatSummary) => !local.some((item: ChatSummary) => item.id === chat.id)));
   }
   private cancelSearchRequest(): void {
@@ -1113,6 +1113,7 @@ struct Index {
   private chatDescription(): string {
     if (this.activeChat.kind === 'saved') { return '收藏夹'; }
     if (this.isTelegram) {
+      if (this.activeChat.isBot) { return '机器人'; }
       if (this.activeChat.kind === 'channel') { return '频道'; }
       if (this.activeChat.kind === 'group') { return '群组'; }
       return this.activeChat.online ? '在线' : '最近上线';
@@ -1335,7 +1336,7 @@ struct Index {
   }
 
   @Builder
-  private chatRow(chat: ChatSummary) {
+  private chatRow(chat: ChatSummary, searching: boolean = false) {
     Row({ space: 13 }) {
       if (chat.kind === 'saved') {
         Stack() { this.icon($r('app.media.hg_bookmark_white'), 25) }
@@ -1352,7 +1353,7 @@ struct Index {
           Text(chat.time).fontSize(11).fontColor(chat.unread > 0 ? '#268BDE' : this.mutedInk())
         }.width('100%')
         Row({ space: 8 }) {
-          Text(chat.subtitle).fontSize(13).fontColor(this.mutedInk()).maxLines(1)
+          Text(searching && chat.username ? '@' + chat.username + (chat.isBot ? ' · 机器人' : '') : chat.subtitle).fontSize(13).fontColor(this.mutedInk()).maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis }).layoutWeight(1)
           if (chat.unread > 0) {
             Text(chat.unread > 99 ? '99+' : chat.unread.toString()).fontSize(11).fontWeight(FontWeight.Medium).fontColor('#FFFFFF')
@@ -1434,7 +1435,7 @@ struct Index {
         ForEach(this.searchedChats(), (chat: ChatSummary) => {
           ListItem() {
             Row() {
-              Column() { this.chatRow(chat) }.layoutWeight(1)
+              Column() { this.chatRow(chat, true) }.layoutWeight(1)
               if (!this.searchText.trim()) {
                 Button({ buttonStyle: ButtonStyleMode.TEXTUAL }) { SymbolGlyph($r('sys.symbol.xmark')).fontSize(16).fontColor([this.mutedInk()]) }
                   .width(44).height(44).onClick(() => this.removeSearchHistory(chat)).accessibilityText('移除搜索记录')
