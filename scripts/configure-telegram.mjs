@@ -6,6 +6,7 @@ const target = path.join(root, 'entry/src/main/ets/config/TelegramBuildConfig.et
 const mode = process.argv[2] || 'debug';
 let config = { apiId: 0, apiHash: '' };
 try {
+  if (mode === 'unsigned' && fs.existsSync(file)) throw new Error('未签名预览包禁止使用本地 API 配置');
   if (fs.existsSync(file)) {
     try { config = JSON.parse(fs.readFileSync(file, 'utf8')); }
     catch { throw new Error('配置 JSON 无法解析'); }

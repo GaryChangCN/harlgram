@@ -1,0 +1,88 @@
+name: Unsigned HarmonyOS preview
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Attach the verified files to a draft release
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-public-tree.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install verified Linux Command Line Tools
+        env:
+          SDK_URL: ${{ secrets.HARMONY_CLT_URL }}
+          SDK_SHA: ${{ vars.HARMONY_CLT_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ "$SDK_URL" == https://* && "$SDK_SHA" =~ ^[[:xdigit:]]{64}$ ]] || {
+            echo "::error::Configure HARMONY_CLT_URL and HARMONY_CLT_SHA256 for SDK 26."
+            exit 1
+          }
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 "$SDK_URL" -o tools.zip
+          echo "$SDK_SHA  tools.zip" | sha256sum -c -
+          unzip -q tools.zip -d clt
+          rm tools.zip
+          sdk=$(find "$RUNNER_TEMP/clt" -type d -path '*/sdk/default/openharmony/native' -print -quit)
+          test -f "$sdk/oh-uni-package.json"
+          root=${sdk%/sdk/default/openharmony/native}
+          find "$root" -type f \( -path '*/bin/*' -o -name '*.sh' \) -exec chmod +x {} +
+          ohpm=$(find "$root" -path '*/bin/ohpm' -print -quit)
+          hvigor=$(find "$root" -path '*/bin/hvigorw' -print -quit)
+          test -x "$ohpm" && test -x "$hvigor" || { echo "::error::Missing ohpm or hvigorw"; exit 1; }
+          dirname "$ohpm" >> "$GITHUB_PATH"
+          echo "HVIGOR_BIN=$hvigor" >> "$GITHUB_ENV"
+          echo "DEVECO_HOME=$root" >> "$GITHUB_ENV"
+          echo "OHOS_NATIVE=$sdk" >> "$GITHUB_ENV"
+          echo "HARLGRAM_NODE_HOME=$(dirname "$(dirname "$(command -v node)")")" >> "$GITHUB_ENV"
+          echo "HARLGRAM_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - name: Build ARM64 native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gperf libdigest-sha-perl libssl-dev zlib1g-dev
+          ./scripts/build-tdlib.sh all
+      - name: Assemble and verify unsigned HAP
+        run: ./scripts/ci/unsigned.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Harlgram-arm64-unsigned
+          if-no-files-found: error
+          path: |
+            artifacts/unsigned/Harlgram-arm64-unsigned.hap
+            artifacts/unsigned/SHA256SUMS
+  draft:
+    needs: build
+    if: inputs.draft
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Harlgram-arm64-unsigned
+      - name: Prepare draft for manual review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          gh release create "preview-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --draft --prerelease --title "Harlgram · ARM64 preview $GITHUB_RUN_NUMBER" \
+            --notes "未签名开发预览。校验文件后自行签名，首次使用需配置自己的 Telegram API。 [安装指南 / Installation](https://garychangcn.github.io/harlgram/install.html) · [Source](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA)" \
+            Harlgram-arm64-unsigned.hap SHA256SUMS

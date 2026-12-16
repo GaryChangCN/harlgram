@@ -4,7 +4,7 @@ const english = {
   'nav.home': 'Overview', 'nav.features': 'Features', 'nav.roadmap': 'Roadmap', 'nav.changelog': 'Changelog',
   'hero.title1': 'Telegram.', 'hero.title2': 'Native to HarmonyOS.',
   'hero.description': 'An open-source native third-party Telegram client for HarmonyOS NEXT. Familiar conversations in ArkUI, connected to Telegram through TDLib.',
-  'hero.source': 'View source', 'hero.build': 'Build it yourself',
+  'nav.install': 'Install', 'hero.source': 'Download and install', 'hero.build': 'Build it yourself',
   'hero.note': 'In active development · Phone experience first',
   'hero.screenshot': 'Harlgram single-column device capture, privacy-redacted and composited into an illustrative Pura X Max frame',
   'hero.caption': 'HarmonyOS NEXT · Privacy-redacted device capture',
@@ -60,7 +60,7 @@ const english = {
   'develop.text': 'Prepare DevEco Studio and HarmonyOS SDK 26. Use the scripts to check your environment, build native dependencies, and build the app.',
   'develop.config': 'After setup, configure your own Telegram API ID / Hash and DevEco signing identity locally.',
   'develop.native': 'The first native build downloads and compiles TDLib / OpenSSL. Allow time for this step.',
-  'develop.safety': 'Private configuration, signing files, and account data stay out of Git. End users do not need a developer API ID to sign in.',
+  'develop.safety': 'Private configuration, signing files, and account data stay out of Git. Unsigned previews require your own API credentials at first login.',
   'develop.guide': 'Full development guide', 'develop.copy': 'Copy', 'develop.commands': 'Development commands',
   'develop.footer': 'Local build · Your API configuration · Your signing identity',
   'open.title': 'Build a better native experience.',
@@ -90,9 +90,11 @@ function setLanguage(next) {
   language = next === 'en' ? 'en' : 'zh';
   document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
   const page = document.body.dataset.page;
-  const labels = { features: { zh: '现有功能', en: 'Features' }, roadmap: { zh: '路线图', en: 'Roadmap' }, changelog: { zh: '更新日志', en: 'Changelog' } };
+  const labels = { install: { zh: '下载与安装', en: 'Install' }, features: { zh: '现有功能', en: 'Features' }, roadmap: { zh: '路线图', en: 'Roadmap' }, changelog: { zh: '更新日志', en: 'Changelog' } };
   const pageTitle = labels[page] ? `${labels[page][language]} | Harlgram` : titles[language];
-  const pageDescription = labels[page] ? (language === 'zh' ? `Harlgram ${labels[page].zh}：实现范围、验证与后续计划。` : `Harlgram ${labels[page].en}: implementation scope, validation, and plans.`) : descriptions[language];
+  const pageDescription = page === 'install'
+    ? (language === 'zh' ? '校验 Harlgram ARM64 未签名预览包，在本机签名、安装并配置 Telegram 登录。' : 'Verify the unsigned ARM64 preview, sign locally, install and configure Telegram sign-in.')
+    : labels[page] ? (language === 'zh' ? `Harlgram ${labels[page].zh}：实现范围、验证与后续计划。` : `Harlgram ${labels[page].en}: implementation scope, validation, and plans.`) : descriptions[language];
   document.title = pageTitle;
   for (const section of document.querySelectorAll('[data-doc-language]')) section.hidden = section.dataset.docLanguage !== language;
   document.querySelector('meta[name="description"]').content = pageDescription;

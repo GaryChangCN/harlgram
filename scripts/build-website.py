@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://garychangcn.github.io/harlgram/'
 PAGES = {
+    'install': ('docs/INSTALL.md', 'docs/INSTALL.en.md', '下载与安装', 'Install'),
     'features': ('docs/FEATURES.md', 'docs/FEATURES.en.md', '现有功能', 'Features'),
     'roadmap': ('docs/ROADMAP.md', 'docs/ROADMAP.en.md', '路线图', 'Roadmap'),
     'changelog': ('CHANGELOG.md', 'CHANGELOG.en.md', '更新日志', 'Changelog'),
@@ -127,6 +128,8 @@ def generate():
         document = document.replace(f'href="{slug}.html"', f'href="{slug}.html" aria-current="page"')
         document = re.sub(r'<title>.*?</title>', f'<title>{title} | Harlgram</title>', document)
         description = f'Harlgram {title}：实现范围、验证与后续计划。'
+        if slug == 'install':
+            description = '校验 Harlgram ARM64 未签名预览包，在本机签名、安装并配置 Telegram 登录。'
         for key in ('name="description"', 'property="og:description"'):
             document = re.sub(r'(' + key + r' content=")[^"]*', r'\g<1>' + description, document)
         document = re.sub(r'(property="og:title" content=")[^"]*', r'\g<1>' + title + ' | Harlgram', document)
@@ -158,7 +161,7 @@ def main():
             path.write_text(content)
     if stale:
         parser.exit(1, 'Regenerate with python3 scripts/build-website.py: ' + ', '.join(stale) + '\n')
-    print('Website documentation is up to date.' if args.check else 'Generated three bilingual progress pages and sitemap.')
+    print('Website documentation is up to date.' if args.check else 'Generated bilingual pages and sitemap.')
 
 
 if __name__ == '__main__':

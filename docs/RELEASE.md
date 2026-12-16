@@ -15,7 +15,13 @@
 
 仅文档/网站变化不要求重做账号操作。涉及 SDK 或协议的改动需要相应编译和行为证据，缺失项如实记录。
 
-## 分发 HAP 前
+## GitHub Actions 未签名预览
+
+在仓库 Actions 设置中将可供 Linux runner 使用的 HarmonyOS SDK 26 Command Line Tools 完整 ZIP 的 HTTPS 下载地址存入 Secret `HARMONY_CLT_URL`，将对应官方 SHA-256 存入 Variable `HARMONY_CLT_SHA256`。下载地址应支持无交互访问。不要公开镜像 SDK。
+
+从 Actions → Unsigned HarmonyOS preview → Run workflow 选择 main。工作流从固定源码构建 ARM64 TDLib，使用空 API 配置和无签名模板，以 release 优化模式编译，并检查 HAP 内的动态库、接口和许可。默认仅上传未签名 HAP 与 SHA256SUMS。勾选 draft 可创建预发布草稿；核对源码对应关系、许可、签名安装与登录后手动发布。普通 push 不打包。链接见[安装指南](INSTALL.md)。
+
+## 分发已签名 HAP 前
 
 - 使用发布者自己的 Telegram API 身份和正确签名，执行 `./scripts/build.sh release`。配置 guard 检查格式和已知禁用值，不能证明配置归属或已满足所有平台要求。
 - 对照当前 [Telegram API 条款](https://core.telegram.org/api/terms) 和 [第三方声明](../THIRD_PARTY_NOTICES.md) 审查客户端行为、品牌标识与依赖义务。当前功能矩阵仍有缺口，不能仅凭 release 构建成功宣布可正式面向终端用户分发。

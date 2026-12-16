@@ -10,12 +10,16 @@
   简体中文 · <a href="README.en.md">English</a> ·
   <a href="https://github.com/GaryChangCN/harlgram">GitHub</a> ·
   <a href="https://garychangcn.github.io/harlgram/">官网</a> ·
+  <a href="docs/INSTALL.md">下载与安装</a> ·
+  <a href="https://github.com/GaryChangCN/harlgram/releases">Releases</a> ·
   <a href="docs/TELEGRAM_WEB_PARITY.md">功能进度</a>
 </p>
 
 Harlgram 使用 ArkTS / ArkUI、C++ Node-API 和 TDLib 接入 Telegram。功能目标参考 **Telegram Web A 的手机尺寸体验**，界面、导航、输入、系统选择器和窗口行为采用 HarmonyOS 官方组件；Android 源码作为架构参考。
 
 **这是独立、非官方、仍在早期开发的实验性项目，不隶属于 Telegram。** 当前已打通真实账号与部分核心聊天流程，距离完整 Telegram 客户端仍有明显差距。本仓库以源码和开发预览为主，不承诺稳定发行版或应用商店可用性。项目官网：[GitHub Pages](https://garychangcn.github.io/harlgram/)。
+
+**ARM64 未签名预览包** · 从 [Releases](https://github.com/GaryChangCN/harlgram/releases) 下载后，按[安装指南](docs/INSTALL.md)校验并自行签名。首次使用在设备上填写自己的 Telegram API ID 和 Hash。若暂无 HAP，请按下文从源码构建。
 
 <p align="center">
   <img src="website/assets/app-phone.png" width="260" alt="Harlgram 在 Pura X Max 未展开形态的界面">
@@ -111,7 +115,7 @@ bash -c 'source scripts/env.sh; ohpm install'
 
 ### 2. 配置自己的 Telegram 应用身份
 
-**构建者负责 API 配置，普通使用者只需登录 Telegram 账号，不需要申请 API。** 按 Telegram 的 [应用 API 申请说明](https://core.telegram.org/api/obtaining_api_id)，在 [my.telegram.org](https://my.telegram.org/) 的 API development tools 中取得自己的 `api_id` 和 `api_hash`。
+源码构建可在本机配置 API 身份。未签名预览包使用应用内的「开发者配置」。按 Telegram 的 [应用 API 申请说明](https://core.telegram.org/api/obtaining_api_id)，在 [my.telegram.org](https://my.telegram.org/) 的 API development tools 中取得自己的 `api_id` 和 `api_hash`。
 
 仅在本机编辑被 Git 忽略的 `config/telegram.local.json`；字段使用 `apiId`、`apiHash`，结构见 [公开模板](config/telegram.example.json)。不要把真实值贴到 Issue、聊天、截图或提交中。
 
@@ -176,6 +180,6 @@ HDC_TARGET='<device-id>' ./scripts/run.sh
 
 ## 许可证与致谢
 
-Harlgram 自有代码、脚本、文档和资源采用 **GPL-3.0-or-later**，另有声明的第三方材料除外；见 [LICENSE](LICENSE) 与 [许可说明](docs/LICENSING.md)。TDLib 使用 Boost Software License 1.0，OpenSSL 使用 Apache License 2.0，其他随包依赖与数据保留各自许可。完整来源、归属和发布注意事项见 [第三方声明](THIRD_PARTY_NOTICES.md)。本次开源范围为源码，没有提供 HAP 发行版。
+Harlgram 自有代码、脚本、文档和资源采用 **GPL-3.0-or-later**，另有声明的第三方材料除外；见 [LICENSE](LICENSE) 与 [许可说明](docs/LICENSING.md)。TDLib 使用 Boost Software License 1.0，OpenSSL 使用 Apache License 2.0，其他随包依赖与数据保留各自许可。完整来源、归属和发布注意事项见 [第三方声明](THIRD_PARTY_NOTICES.md)。未签名预览包的可用版本以 Releases 为准。
 
 感谢 Telegram、TDLib、OpenSSL、OpenHarmony / HarmonyOS 开发者工具与相关开源项目。本项目的名称与界面不代表 Telegram 官方背书。

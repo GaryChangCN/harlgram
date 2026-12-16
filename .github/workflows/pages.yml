@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'docs/INSTALL*.md'
       - 'docs/FEATURES*.md'
       - 'docs/ROADMAP*.md'
       - 'CHANGELOG*.md'

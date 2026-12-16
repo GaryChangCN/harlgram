@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="校验 Harlgram ARM64 未签名预览包，在本机签名、安装并配置 Telegram 登录。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="下载与安装 | Harlgram">
+  <meta property="og:description" content="校验 Harlgram ARM64 未签名预览包，在本机签名、安装并配置 Telegram 登录。">
+  <meta property="og:url" content="https://garychangcn.github.io/harlgram/install.html">
+  <meta property="og:image" content="https://garychangcn.github.io/harlgram/assets/icon.png">
+  <title>下载与安装 | Harlgram</title>
+  <link rel="canonical" href="https://garychangcn.github.io/harlgram/install.html">
+  <link rel="sitemap" type="application/xml" href="https://garychangcn.github.io/harlgram/sitemap.xml">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-page="install">
+  <a class="skip-link" href="#main" data-i18n="skip">跳至内容</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path d="M8.5 20.5v-3c-3 .6-3-1.5-4-2m11 5v-3.8c0-1-.3-1.7-.8-2.1 2.6-.3 5.3-1.2 5.3-5.8A4.5 4.5 0 0 0 18.8 6c.1-.4.5-1.9-.1-3.2 0 0-1.1-.4-3.6 1.3a12 12 0 0 0-6.2 0C6.4 2.4 5.3 2.8 5.3 2.8 4.7 4.1 5.1 5.6 5.2 6A4.5 4.5 0 0 0 4 9.3c0 4.6 2.7 5.5 5.3 5.8-.5.4-.8 1.1-.8 2.1"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-10a9 9 0 0 1 18 0Z"/><path d="M7 10h8M7 14h5"/></symbol>
+    <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-3-3 3-3m-6 0 3-3"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1 12-12a2 2 0 0 0-5-5L4 14v6ZM14 20h7"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 5 5 3-3 4 4"/></symbol>
+    <symbol id="draft" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Harlgram"><img src="assets/icon.png" width="36" height="36" alt=""><span>Harlgram</span></a>
+      <nav class="main-nav" aria-label="项目导航" data-i18n-aria="navigation">
+        <a href="index.html" data-i18n="nav.home">概览</a>
+        <a href="install.html" aria-current="page" data-i18n="nav.install">下载安装</a>
+        <a href="features.html" data-i18n="nav.features">现有功能</a>
+        <a href="roadmap.html" data-i18n="nav.roadmap">路线图</a>
+        <a href="changelog.html" data-i18n="nav.changelog">更新日志</a>
+      </nav>
+      <div class="header-actions">
+        <div class="language-switch" role="group" aria-label="语言 / Language">
+          <button type="button" data-language="zh" aria-pressed="true">中文</button>
+          <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
+        </div>
+        <a class="github-icon" href="https://github.com/GaryChangCN/harlgram" aria-label="GitHub"><svg><use href="#github"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="doc-layout container">
+<article class="doc-content" data-doc-language="zh" lang="zh-CN">
+<h1>下载与安装</h1>
+<p><a href="https://github.com/GaryChangCN/harlgram/releases">前往 GitHub Releases</a></p>
+<p>Harlgram 的 ARM64 开发预览需要在电脑上自行签名，首次登录还需自己的 Telegram 应用配置。发布页若只有源码或没有版本，请按 <a href="https://github.com/GaryChangCN/harlgram/blob/main/README.md">源码构建指南</a> 构建。</p>
+<h2>1. 下载并校验</h2>
+<p>在同一版本的 Assets 中下载 <strong>Harlgram-arm64-unsigned.hap</strong> 和 <strong>SHA256SUMS</strong>，保留原文件名。进入下载目录，按系统执行一条命令。</p>
+<div class="doc-table" tabindex="0" role="region" aria-label="功能与计划表"><table>
+<thead>
+<tr><th scope="col">系统</th><th scope="col">校验命令</th></tr>
+</thead>
+<tbody>
+<tr><td>macOS</td><td><code>shasum -a 256 -c SHA256SUMS</code></td></tr>
+<tr><td>Linux</td><td><code>sha256sum -c SHA256SUMS</code></td></tr>
+<tr><td>Windows PowerShell</td><td><code>Get-FileHash .\Harlgram-arm64-unsigned.hap -Algorithm SHA256</code></td></tr>
+</tbody>
+</table></div>
+<p>确认显示 OK，或将 PowerShell 输出与校验文件中的哈希逐位比对。若不一致，请重新下载。</p>
+<h2>2. 在本机签名</h2>
+<p>准备 HarmonyOS ARM64 设备和带 SDK 26 的 DevEco Studio。项目最低声明 API 24，真机验证基线为 API 26。调试 Profile 需匹配包名 <code>xyz.3333189.harlgram</code> 并授权目标设备。若无法取得匹配的 Profile，可下载同版本源码，改用自己注册的包名并在 DevEco Studio 中自动签名构建。</p>
+<p>SDK 的 <code>default/openharmony/toolchains/</code> 下有 hdc 和 lib/hap-sign-tool.jar。将该目录加入 PATH，使用 DevEco 自带的 Java。以下示例使用 ECC 调试证书，将 JAR 路径、别名和文件名换成本机实际值，按提示输入密码。</p>
+<p><code>java -jar &quot;lib/hap-sign-tool.jar&quot; sign-app -mode localSign -keyAlias &quot;YOUR_ALIAS&quot; -keystoreFile &quot;debug.p12&quot; -appCertFile &quot;debug.cer&quot; -profileFile &quot;debug.p7b&quot; -signAlg SHA256withECDSA -compatibleVersion 24 -pwdInputMode 1 -inFile &quot;Harlgram-arm64-unsigned.hap&quot; -outFile &quot;Harlgram-signed.hap&quot;</code></p>
+<p>密钥库、证书与 Profile 仅保存在本机。升级时沿用原包名和签名，避免卸载导致本地会话丢失。</p>
+<h2>3. 安装并登录</h2>
+<ol>
+<li>在设备上开启开发者模式和 USB 调试，连接电脑并确认授权。运行 <code>hdc list targets</code>。</li>
+<li>运行 <code>hdc install -r Harlgram-signed.hap</code>。连接多台设备时用 <code>hdc -t DEVICE_ID install -r Harlgram-signed.hap</code> 指定目标。</li>
+<li>在 <a href="https://my.telegram.org/">my.telegram.org</a> 的 API development tools 申请自己的 API ID 和 API Hash。打开 Harlgram，在欢迎页点「开发者配置」，输入两项并点「继续」，再按提示登录 Telegram。</li>
+</ol>
+<p>请将 API Hash、验证码和两步验证密码保密。只想体验界面时，可在欢迎页选择「离线预览」。</p>
+</article>
+<article class="doc-content" data-doc-language="en" lang="en" hidden>
+<h1>Download and install</h1>
+<p><a href="https://github.com/GaryChangCN/harlgram/releases">Open GitHub Releases</a></p>
+<p>The ARM64 preview requires local signing and your own Telegram application credentials. If no release offers a HAP, follow the <a href="https://github.com/GaryChangCN/harlgram/blob/main/README.en.md">source build guide</a>.</p>
+<h2>1. Verify the download</h2>
+<p>Download <strong>Harlgram-arm64-unsigned.hap</strong> and <strong>SHA256SUMS</strong> from the same release. Keep the filenames and run the command for your system in the download directory.</p>
+<div class="doc-table" tabindex="0" role="region" aria-label="Features and plans table"><table>
+<thead>
+<tr><th scope="col">System</th><th scope="col">Command</th></tr>
+</thead>
+<tbody>
+<tr><td>macOS</td><td><code>shasum -a 256 -c SHA256SUMS</code></td></tr>
+<tr><td>Linux</td><td><code>sha256sum -c SHA256SUMS</code></td></tr>
+<tr><td>Windows PowerShell</td><td><code>Get-FileHash .\Harlgram-arm64-unsigned.hap -Algorithm SHA256</code></td></tr>
+</tbody>
+</table></div>
+<p>Look for OK or compare the PowerShell hash with SHA256SUMS. Download again if the values differ.</p>
+<h2>2. Sign locally</h2>
+<p>Use an ARM64 HarmonyOS device and DevEco Studio with SDK 26. The declared minimum is API 24. Physical testing covers API 26. Your debug profile must authorize your device and match <code>xyz.3333189.harlgram</code>. If unavailable, build the matching source with your own registered bundle name and DevEco automatic signing.</p>
+<p>Add the SDK directory <code>default/openharmony/toolchains/</code> to PATH for hdc. Use the bundled Java runtime and replace the JAR path, alias and files below with your own. This ECC example prompts for passwords.</p>
+<p><code>java -jar &quot;lib/hap-sign-tool.jar&quot; sign-app -mode localSign -keyAlias &quot;YOUR_ALIAS&quot; -keystoreFile &quot;debug.p12&quot; -appCertFile &quot;debug.cer&quot; -profileFile &quot;debug.p7b&quot; -signAlg SHA256withECDSA -compatibleVersion 24 -pwdInputMode 1 -inFile &quot;Harlgram-arm64-unsigned.hap&quot; -outFile &quot;Harlgram-signed.hap&quot;</code></p>
+<p>Keep the keystore, certificate and profile local. Use the same bundle name and signing identity for upgrades to preserve local sessions.</p>
+<h2>3. Install and sign in</h2>
+<ol>
+<li>Enable Developer mode and USB debugging, connect your device and approve the connection. Run <code>hdc list targets</code>.</li>
+<li>Run <code>hdc install -r Harlgram-signed.hap</code>. With multiple devices use <code>hdc -t DEVICE_ID install -r Harlgram-signed.hap</code>.</li>
+<li>Get your own API ID and API Hash under API development tools at <a href="https://my.telegram.org/">my.telegram.org</a>. On the welcome screen choose 开发者配置 (Developer configuration), enter both values, tap 继续 (Continue) and sign in.</li>
+</ol>
+<p>Keep the API Hash, login code and two-step password private. Choose 离线预览 for an offline tour.</p>
+</article>
+  </main>
+  <footer class="site-footer container"><div class="footer-main"><a class="brand" href="index.html"><img src="assets/icon.png" alt="" width="30" height="30"><span>Harlgram</span></a><div class="footer-links"><a href="https://github.com/GaryChangCN/harlgram/blob/main/LICENSE">GPL-3.0-or-later</a><a href="https://github.com/GaryChangCN/harlgram/blob/main/THIRD_PARTY_NOTICES.md" data-i18n="footer.notices">第三方声明</a><a href="https://github.com/GaryChangCN/harlgram/issues" data-i18n="footer.issues">问题反馈</a></div></div><div class="footer-bottom"><p data-i18n="footer.disclaimer">独立开源项目，非 Telegram 官方客户端。第三方依赖遵循各自许可。</p><p data-i18n="footer.privacy">本网站无追踪、无外部字体、无第三方脚本。</p></div></footer>
+</body>
+</html>

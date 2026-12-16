@@ -38,6 +38,7 @@
       <a class="brand" href="#" aria-label="Harlgram"><img src="assets/icon.png" width="36" height="36" alt=""><span>Harlgram</span></a>
       <nav class="main-nav" aria-label="项目导航" data-i18n-aria="navigation">
         <a href="index.html" data-i18n="nav.home" aria-current="page">概览</a>
+        <a href="install.html" data-i18n="nav.install">下载安装</a>
         <a href="features.html" data-i18n="nav.features">现有功能</a>
         <a href="roadmap.html" data-i18n="nav.roadmap">路线图</a>
         <a href="changelog.html" data-i18n="nav.changelog">更新日志</a>
@@ -59,7 +60,7 @@
         <h1 id="hero-title"><span data-i18n="hero.title1">Telegram，</span><br><span class="silver-text" data-i18n="hero.title2">以鸿蒙的方式。</span></h1>
         <p class="hero-description" data-i18n="hero.description">面向鸿蒙 HarmonyOS NEXT 的开源原生 Telegram 第三方客户端。用 ArkUI 呈现熟悉的聊天，用 TDLib 连接真实的 Telegram。</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="https://github.com/GaryChangCN/harlgram"><svg><use href="#github"/></svg><span data-i18n="hero.source">查看源码</span><svg class="button-arrow"><use href="#external"/></svg></a>
+          <a class="button button-primary" href="install.html"><span data-i18n="hero.source">下载与安装</span><svg class="button-arrow"><use href="#external"/></svg></a>
           <a class="button button-secondary" href="#develop"><span data-i18n="hero.build">开始构建</span><svg><use href="#arrow"/></svg></a>
         </div>
         <p class="hero-note"><span class="small-dot"></span><span data-i18n="hero.note">积极开发中 · 当前优先手机单栏体验</span></p>
@@ -119,7 +120,7 @@
     </section>
 
     <section class="section container develop-layout" id="develop" aria-labelledby="develop-title">
-      <div class="develop-copy"><p class="eyebrow">04 / MAKE IT YOURS</p><h2 id="develop-title" data-i18n="develop.title">从源码开始。</h2><p data-i18n="develop.text">准备 DevEco Studio 与 HarmonyOS SDK 26，用脚本检查环境、构建原生依赖和应用。</p><ol class="setup-notes"><li data-i18n="develop.config">运行 setup 后，在本机配置自己的 Telegram API ID / Hash 与 DevEco 签名。</li><li data-i18n="develop.native">首次构建需下载并编译 TDLib / OpenSSL；请预留时间。</li><li data-i18n="develop.safety">私有配置、签名与账号数据不进入 Git。普通用户登录无需申请开发者 API。</li></ol><a class="button button-secondary" href="https://github.com/GaryChangCN/harlgram/blob/main/docs/DEVELOPMENT.md"><span data-i18n="develop.guide">完整开发指南</span><svg><use href="#external"/></svg></a></div>
+      <div class="develop-copy"><p class="eyebrow">04 / MAKE IT YOURS</p><h2 id="develop-title" data-i18n="develop.title">从源码开始。</h2><p data-i18n="develop.text">准备 DevEco Studio 与 HarmonyOS SDK 26，用脚本检查环境、构建原生依赖和应用。</p><ol class="setup-notes"><li data-i18n="develop.config">运行 setup 后，在本机配置自己的 Telegram API ID / Hash 与 DevEco 签名。</li><li data-i18n="develop.native">首次构建需下载并编译 TDLib / OpenSSL；请预留时间。</li><li data-i18n="develop.safety">私有配置、签名与账号数据不进入 Git。未签名预览包在首次登录前填写自己的 API 身份。</li></ol><a class="button button-secondary" href="https://github.com/GaryChangCN/harlgram/blob/main/docs/DEVELOPMENT.md"><span data-i18n="develop.guide">完整开发指南</span><svg><use href="#external"/></svg></a></div>
       <div class="terminal"><div class="terminal-header"><div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div><span>terminal</span><button class="copy-button" id="copy-command" type="button" hidden><svg><use href="#copy"/></svg><span data-i18n="develop.copy">复制</span></button></div><pre tabindex="0" aria-label="开发命令" data-i18n-aria="develop.commands"><code id="build-commands">git clone https://github.com/GaryChangCN/harlgram.git
 cd harlgram
 

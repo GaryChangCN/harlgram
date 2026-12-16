@@ -10,12 +10,16 @@
   <a href="README.md">简体中文</a> · English ·
   <a href="https://github.com/GaryChangCN/harlgram">GitHub</a> ·
   <a href="https://garychangcn.github.io/harlgram/">Website</a> ·
+  <a href="docs/INSTALL.en.md">Download and install</a> ·
+  <a href="https://github.com/GaryChangCN/harlgram/releases">Releases</a> ·
   <a href="docs/TELEGRAM_WEB_PARITY.md">Feature progress</a>
 </p>
 
 Harlgram connects to Telegram through ArkTS / ArkUI, a C++ Node-API bridge, and TDLib. Its functional target is **Telegram Web A at phone sizes**, with HarmonyOS components for navigation, input, system pickers, and window behavior. The Android client is an architectural reference.
 
 **This is an independent, unofficial, experimental project in early development. It is not affiliated with Telegram.** Real accounts and some core messaging flows work, but substantial gaps remain. This repository provides source code and a developer preview; it does not promise a stable release or app-store availability. Project website: [GitHub Pages](https://garychangcn.github.io/harlgram/).
+
+**Unsigned ARM64 preview** · [Download from Releases](https://github.com/GaryChangCN/harlgram/releases) and [verify, sign and install](docs/INSTALL.en.md). Enter your own Telegram API ID and Hash on the device. If no HAP is listed, build from source below.
 
 <p align="center">
   <img src="website/assets/app-phone.png" width="260" alt="Harlgram on a folded Pura X Max">
@@ -111,7 +115,7 @@ bash -c 'source scripts/env.sh; ohpm install'
 
 ### 2. Configure your Telegram application identity
 
-**Builders provide the API configuration. End users only sign in to Telegram; they do not need to apply for an API ID.** Follow Telegram's [application registration instructions](https://core.telegram.org/api/obtaining_api_id), using API development tools at [my.telegram.org](https://my.telegram.org/) to obtain your own `api_id` and `api_hash`.
+Source builds can supply credentials locally. Unsigned previews use in-app configuration. Follow Telegram's [application registration instructions](https://core.telegram.org/api/obtaining_api_id), using API development tools at [my.telegram.org](https://my.telegram.org/) to obtain your own `api_id` and `api_hash`.
 
 Edit only the ignored local file `config/telegram.local.json`. Its fields are `apiId` and `apiHash`; see the [public template](config/telegram.example.json). Never paste real values into issues, chats, screenshots, or commits.
 
@@ -176,6 +180,6 @@ Report security problems privately as described in [SECURITY.md](SECURITY.md); u
 
 ## License and acknowledgments
 
-Harlgram's own code, scripts, documentation, and assets are licensed under **GPL-3.0-or-later**, except separately identified third-party material; see [LICENSE](LICENSE) and the [licensing guide](docs/LICENSING.md). TDLib uses the Boost Software License 1.0, OpenSSL uses Apache License 2.0, and other packaged dependencies and data retain their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for attribution, sources, and distribution notes. This publication covers source code; no HAP release is provided.
+Harlgram's own code, scripts, documentation, and assets are licensed under **GPL-3.0-or-later**, except separately identified third-party material; see [LICENSE](LICENSE) and the [licensing guide](docs/LICENSING.md). TDLib uses the Boost Software License 1.0, OpenSSL uses Apache License 2.0, and other packaged dependencies and data retain their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for attribution, sources, and distribution notes. Check Releases for available unsigned previews.
 
 Thanks to Telegram, TDLib, OpenSSL, OpenHarmony / HarmonyOS developer tools, and the related open-source projects. The project name and interface do not imply endorsement by Telegram.
