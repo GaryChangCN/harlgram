@@ -17,7 +17,7 @@
 
 ## GitHub Actions 未签名预览
 
-在仓库 Actions 设置中将可供 Linux runner 使用的 HarmonyOS SDK 26 Command Line Tools 完整 ZIP 的 HTTPS 下载地址存入 Secret `HARMONY_CLT_URL`，将对应官方 SHA-256 存入 Variable `HARMONY_CLT_SHA256`。下载地址应支持无交互访问。不要公开镜像 SDK。
+在仓库 Actions 设置中将可供 ubuntu-24.04-arm 使用的 HarmonyOS Command Line Tools 26.0.0.865（Linux ARM64） 完整 ZIP 的 HTTPS 下载地址存入 Secret `HARMONY_CLT_URL`，将对应官方 SHA-256 存入 Variable `HARMONY_CLT_SHA256`。下载地址应支持无交互 GET，过期后更新 Secret。此版本整包 SHA-256 为 `1a37d1f867ca47da49df947850d2f0fdaf696bc5b0c277e35249577159a47aed`。不要公开镜像 SDK。
 
 从 Actions → Unsigned HarmonyOS preview → Run workflow 选择 main。工作流从固定源码构建 ARM64 TDLib，使用空 API 配置和无签名模板，以 release 优化模式编译，并检查 HAP 内的动态库、接口和许可。默认仅上传未签名 HAP 与 SHA256SUMS。勾选 draft 可创建预发布草稿；核对源码对应关系、许可、签名安装与登录后手动发布。普通 push 不打包。链接见[安装指南](INSTALL.md)。
 

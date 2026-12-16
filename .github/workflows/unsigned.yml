@@ -11,7 +11,7 @@ permissions:
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
@@ -20,11 +20,11 @@ jobs:
       - run: python3 scripts/check-public-tree.py
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '24.22.1'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - name: Install verified Linux Command Line Tools
         env:
           SDK_URL: ${{ secrets.HARMONY_CLT_URL }}
@@ -36,7 +36,10 @@ jobs:
             exit 1
           }
           cd "$RUNNER_TEMP"
-          curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 "$SDK_URL" -o tools.zip
+          curl --proto '=https' --proto-redir '=https' -fsL --retry 3 "$SDK_URL" -o tools.zip || {
+            echo "::error::Download failed. Check HARMONY_CLT_URL for an expired Linux ARM64 link."
+            exit 1
+          }
           echo "$SDK_SHA  tools.zip" | sha256sum -c -
           unzip -q tools.zip -d clt
           rm tools.zip
@@ -44,11 +47,10 @@ jobs:
           test -f "$sdk/oh-uni-package.json"
           root=${sdk%/sdk/default/openharmony/native}
           find "$root" -type f \( -path '*/bin/*' -o -name '*.sh' \) -exec chmod +x {} +
-          ohpm=$(find "$root" -path '*/bin/ohpm' -print -quit)
-          hvigor=$(find "$root" -path '*/bin/hvigorw' -print -quit)
-          test -x "$ohpm" && test -x "$hvigor" || { echo "::error::Missing ohpm or hvigorw"; exit 1; }
-          dirname "$ohpm" >> "$GITHUB_PATH"
-          echo "HVIGOR_BIN=$hvigor" >> "$GITHUB_ENV"
+          test -x "$root/bin/ohpm" && test -x "$root/bin/hvigorw" || { echo "::error::Missing ohpm or hvigorw"; exit 1; }
+          echo "$root/bin" >> "$GITHUB_PATH"
+          echo "HVIGOR_BIN=$root/bin/hvigorw" >> "$GITHUB_ENV"
+          "$sdk/llvm/bin/clang" --version
           echo "DEVECO_HOME=$root" >> "$GITHUB_ENV"
           echo "OHOS_NATIVE=$sdk" >> "$GITHUB_ENV"
           echo "HARLGRAM_NODE_HOME=$(dirname "$(dirname "$(command -v node)")")" >> "$GITHUB_ENV"
