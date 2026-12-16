@@ -19,7 +19,9 @@ Harlgram connects to Telegram through ArkTS / ArkUI, a C++ Node-API bridge, and 
 
 **This is an independent, unofficial, experimental project in early development. It is not affiliated with Telegram.** Real accounts and some core messaging flows work, but substantial gaps remain. This repository provides source code and a developer preview; it does not promise a stable release or app-store availability. Project website: [GitHub Pages](https://garychangcn.github.io/harlgram/).
 
-**Unsigned ARM64 preview** · [Download from Releases](https://github.com/GaryChangCN/harlgram/releases) and [verify, sign and install](docs/INSTALL.en.md). Enter your own Telegram API ID and Hash on the device. If no HAP is listed, build from source below.
+**1.0.0 Preview 1** · [Download unsigned ARM64 HAP](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/Harlgram-arm64-unsigned.hap) · [SHA256SUMS](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/SHA256SUMS) · [Release notes](https://github.com/GaryChangCN/harlgram/releases/tag/v1.0.0-preview.1) · [Installation guide](docs/INSTALL.en.md)
+
+Sign locally before installing. Enter your own Telegram API ID and Hash on the device before signing in.
 
 <p align="center">
   <img src="website/assets/app-phone.png" width="260" alt="Harlgram on a folded Pura X Max">

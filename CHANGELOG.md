@@ -1,6 +1,12 @@
 # 更新日志
 
-本文件记录已合入源码的变化，不代表已发布可安装 HAP。[现有功能](docs/FEATURES.md) 说明当前能力和验证边界，[路线图](docs/ROADMAP.md) 说明后续计划。English: [CHANGELOG.en.md](CHANGELOG.en.md)。
+本文件记录开发预览和源码变化。[现有功能](docs/FEATURES.md) 说明当前能力和验证边界，[路线图](docs/ROADMAP.md) 说明后续计划。English: [CHANGELOG.en.md](CHANGELOG.en.md)。
+
+## 1.0.0 Preview 1 · 2026-12-16
+
+**1.0.0 Preview 1** · [下载 ARM64 未签名 HAP](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/Harlgram-arm64-unsigned.hap) · [SHA256SUMS](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/SHA256SUMS) · [发布说明](https://github.com/GaryChangCN/harlgram/releases/tag/v1.0.0-preview.1)
+
+- 首个鸿蒙未签名预览包。请按[安装指南](docs/INSTALL.md)校验、自签并安装，再填写自己的 Telegram API 配置。
 
 ## 未发布 · 2026-11-27
 

@@ -1,8 +1,8 @@
 # Download and install
 
-[Open GitHub Releases](https://github.com/GaryChangCN/harlgram/releases)
+**1.0.0 Preview 1** · [Download unsigned ARM64 HAP](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/Harlgram-arm64-unsigned.hap) · [SHA256SUMS](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/SHA256SUMS) · [Release notes](https://github.com/GaryChangCN/harlgram/releases/tag/v1.0.0-preview.1)
 
-The ARM64 preview requires local signing and your own Telegram application credentials. If no release offers a HAP, follow the [source build guide](../README.en.md).
+Sign locally before installing. You need your own Telegram application credentials to sign in. [Build from source](../README.en.md).
 
 ## 1. Verify the download
 

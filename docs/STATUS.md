@@ -4,7 +4,7 @@
 
 ## 未签名开发预览（2026-12-16）
 
-在独立公开源码副本运行 scripts/ci/unsigned.sh，使用本机 SDK 26 和已有 ARM64 TDLib，生成未签名 HAP。verify-hap.py 验证三份动态库、TDLib 导出和八份许可文件，SHA-256 校验通过。329 项领域测试、静态站点一致性检查与 actionlint 通过。托管构建改用 Linux ARM64、JDK 21 与 Command Line Tools 26.0.0.865，下载地址由 Actions Secret 注入，整包校验后再解压。[云端构建 49709526966](https://github.com/GaryChangCN/harlgram/actions/runs/49709526966) 从源码编译 ARM64 依赖并上传 HAP 和 SHA256SUMS。下载后校验通过，hap-sign-tool 确认无签名块。未创建 Release，自签安装和此预览包的首次登录仍待验证。
+在独立公开源码副本运行 scripts/ci/unsigned.sh，使用本机 SDK 26 和已有 ARM64 TDLib，生成未签名 HAP。verify-hap.py 验证三份动态库、TDLib 导出和八份许可文件，SHA-256 校验通过。329 项领域测试、静态站点一致性检查与 actionlint 通过。托管构建改用 Linux ARM64、JDK 21 与 Command Line Tools 26.0.0.865，下载地址由 Actions Secret 注入，整包校验后再解压。[云端构建 49709526966](https://github.com/GaryChangCN/harlgram/actions/runs/49709526966) 从源码编译 ARM64 依赖并上传 HAP 和 SHA256SUMS。下载后校验通过，hap-sign-tool 确认无签名块。已发布[未签名预览 v1.0.0-preview.1](https://github.com/GaryChangCN/harlgram/releases/tag/v1.0.0-preview.1)，附 HAP、SHA256SUMS 与对应源码包。自签安装和此预览包的首次登录仍待验证。
 
 ## 消息选取、设备管理与扫一扫（2026-11-27）
 

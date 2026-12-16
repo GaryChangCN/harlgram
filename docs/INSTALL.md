@@ -1,8 +1,8 @@
 # 下载与安装
 
-[前往 GitHub Releases](https://github.com/GaryChangCN/harlgram/releases)
+**1.0.0 Preview 1** · [下载 ARM64 未签名 HAP](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/Harlgram-arm64-unsigned.hap) · [SHA256SUMS](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/SHA256SUMS) · [发布说明](https://github.com/GaryChangCN/harlgram/releases/tag/v1.0.0-preview.1)
 
-Harlgram 的 ARM64 开发预览需要在电脑上自行签名，首次登录还需自己的 Telegram 应用配置。发布页若只有源码或没有版本，请按 [源码构建指南](../README.md) 构建。
+安装前需在电脑上自行签名，首次登录需填写自己的 Telegram 应用配置。也可[从源码构建](../README.md)。
 
 ## 1. 下载并校验
 

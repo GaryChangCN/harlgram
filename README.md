@@ -19,7 +19,9 @@ Harlgram 使用 ArkTS / ArkUI、C++ Node-API 和 TDLib 接入 Telegram。功能�
 
 **这是独立、非官方、仍在早期开发的实验性项目，不隶属于 Telegram。** 当前已打通真实账号与部分核心聊天流程，距离完整 Telegram 客户端仍有明显差距。本仓库以源码和开发预览为主，不承诺稳定发行版或应用商店可用性。项目官网：[GitHub Pages](https://garychangcn.github.io/harlgram/)。
 
-**ARM64 未签名预览包** · 从 [Releases](https://github.com/GaryChangCN/harlgram/releases) 下载后，按[安装指南](docs/INSTALL.md)校验并自行签名。首次使用在设备上填写自己的 Telegram API ID 和 Hash。若暂无 HAP，请按下文从源码构建。
+**1.0.0 Preview 1** · [下载 ARM64 未签名 HAP](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/Harlgram-arm64-unsigned.hap) · [SHA256SUMS](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/SHA256SUMS) · [发布说明](https://github.com/GaryChangCN/harlgram/releases/tag/v1.0.0-preview.1) · [安装指南](docs/INSTALL.md)
+
+安装前需在电脑上自行签名，首次登录前在设备上填写自己的 Telegram API ID 和 Hash。
 
 <p align="center">
   <img src="website/assets/app-phone.png" width="260" alt="Harlgram 在 Pura X Max 未展开形态的界面">

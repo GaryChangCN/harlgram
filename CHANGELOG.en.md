@@ -1,6 +1,12 @@
 # Changelog
 
-This records source changes, not an installable HAP release. See [features](docs/FEATURES.en.md) for current scope and evidence, and the [roadmap](docs/ROADMAP.en.md) for plans. [中文](CHANGELOG.md).
+This log covers previews and source changes. See [features](docs/FEATURES.en.md) for current scope and evidence, and the [roadmap](docs/ROADMAP.en.md) for plans. [中文](CHANGELOG.md).
+
+## 1.0.0 Preview 1 · 2026-12-16
+
+**1.0.0 Preview 1** · [Download unsigned ARM64 HAP](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/Harlgram-arm64-unsigned.hap) · [SHA256SUMS](https://github.com/GaryChangCN/harlgram/releases/download/v1.0.0-preview.1/SHA256SUMS) · [Release notes](https://github.com/GaryChangCN/harlgram/releases/tag/v1.0.0-preview.1)
+
+- First unsigned HarmonyOS preview. [Verify, sign and install](docs/INSTALL.en.md) before configuring your own Telegram API credentials.
 
 ## Unreleased · 2026-11-27
 
